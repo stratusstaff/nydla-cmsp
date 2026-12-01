@@ -1,6 +1,6 @@
 <?php
 /**
- * Event banners — Upcoming vs Past.
+ * Event banners — Upcoming vs Past (separate pagination).
  *
  * @package Nydla_Cmsp
  * @var array $items
@@ -40,6 +40,23 @@ usort(
 		return ( (int) $b['timestamp'] ) <=> ( (int) $a['timestamp'] );
 	}
 );
+
+// Undated stay with Upcoming until they get a calendar date.
+$upcoming_all = array_merge( $upcoming, $undated );
+$per_page     = nydla_cmsp_per_page( 'events' );
+
+$up_param   = 'nydla_up';
+$past_param = 'nydla_past';
+$up_page    = nydla_cmsp_request_page( $up_param );
+$past_page  = nydla_cmsp_request_page( $past_param );
+
+$up_pager   = nydla_cmsp_paginate( $upcoming_all, $up_page, $per_page );
+$past_pager = nydla_cmsp_paginate( $past, $past_page, $per_page );
+
+$siblings = array(
+	$up_param   => $up_pager['page'],
+	$past_param => $past_pager['page'],
+);
 ?>
 <div class="nydla-cmsp nydla-cmsp--events" data-nydla-cmsp="events">
 	<?php if ( empty( $items ) ) : ?>
@@ -49,8 +66,19 @@ usort(
 			<h2 id="nydla-cmsp-upcoming" class="nydla-cmsp__events-heading"><?php esc_html_e( 'Upcoming Events', 'nydla-cmsp' ); ?></h2>
 			<?php
 			nydla_cmsp_render_event_list(
-				array_merge( $upcoming, $undated ),
+				$up_pager['items'],
 				__( 'No upcoming events right now.', 'nydla-cmsp' )
+			);
+			nydla_cmsp_render_pagination(
+				array(
+					'param'    => $up_param,
+					'page'     => $up_pager['page'],
+					'pages'    => $up_pager['pages'],
+					'total'    => $up_pager['total'],
+					'siblings' => $siblings,
+					'fragment' => 'nydla-cmsp-upcoming',
+					'label'    => __( 'Upcoming events pagination', 'nydla-cmsp' ),
+				)
 			);
 			?>
 		</section>
@@ -61,8 +89,19 @@ usort(
 			<h2 id="nydla-cmsp-past" class="nydla-cmsp__events-heading"><?php esc_html_e( 'Past Events', 'nydla-cmsp' ); ?></h2>
 			<?php
 			nydla_cmsp_render_event_list(
-				$past,
+				$past_pager['items'],
 				__( 'No past events yet.', 'nydla-cmsp' )
+			);
+			nydla_cmsp_render_pagination(
+				array(
+					'param'    => $past_param,
+					'page'     => $past_pager['page'],
+					'pages'    => $past_pager['pages'],
+					'total'    => $past_pager['total'],
+					'siblings' => $siblings,
+					'fragment' => 'nydla-cmsp-past',
+					'label'    => __( 'Past events pagination', 'nydla-cmsp' ),
+				)
 			);
 			?>
 		</section>

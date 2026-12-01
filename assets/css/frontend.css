@@ -186,6 +186,66 @@
 	color: #13233a;
 }
 
+.nydla-cmsp__pagination {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.65rem 0.85rem;
+	margin: 1.25rem 0 0;
+}
+
+.nydla-cmsp__page-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.nydla-cmsp__page-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.25rem;
+	padding: 0.45rem 0.75rem;
+	border: 1px solid rgba(19, 35, 58, 0.18);
+	background: #fff;
+	color: #13233a;
+	text-decoration: none;
+	font-size: 0.85rem;
+	font-weight: 700;
+}
+
+.nydla-cmsp__page-link.is-current {
+	border-color: #c9852a;
+	background: #c9852a;
+	color: #13233a;
+}
+
+.nydla-cmsp__page-link.is-disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.nydla-cmsp__page-link:hover:not(.is-disabled):not(.is-current),
+.nydla-cmsp__page-link:focus-visible:not(.is-disabled) {
+	border-color: #c9852a;
+}
+
+.nydla-cmsp__page-ellipsis span {
+	display: inline-block;
+	padding: 0.45rem 0.25rem;
+	color: #3a4f6a;
+}
+
+.nydla-cmsp__page-status {
+	margin: 0;
+	width: 100%;
+	font-size: 0.8rem;
+	color: #3a4f6a;
+}
+
 @media (max-width: 800px) {
 	.nydla-cmsp__logo-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));

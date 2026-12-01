@@ -160,3 +160,32 @@ function nydla_cmsp_featured_image_html( $content, $post_id ) {
 	return $content;
 }
 add_filter( 'admin_post_thumbnail_html', 'nydla_cmsp_featured_image_html', 10, 2 );
+
+/**
+ * Events list table: 6 per page (matches front-end gallery page size).
+ *
+ * @param int    $per_page  Current per-page.
+ * @param string $post_type Post type.
+ * @return int
+ */
+function nydla_cmsp_admin_events_per_page( $per_page, $post_type ) {
+	if ( 'nydla_event' === $post_type ) {
+		return nydla_cmsp_per_page( 'events' );
+	}
+	return $per_page;
+}
+add_filter( 'edit_posts_per_page', 'nydla_cmsp_admin_events_per_page', 10, 2 );
+
+/**
+ * Default Screen Options value for Events list when unset.
+ *
+ * @param mixed $per_page Stored option.
+ * @return mixed
+ */
+function nydla_cmsp_default_events_screen_per_page( $per_page ) {
+	if ( false === $per_page || null === $per_page || '' === $per_page ) {
+		return nydla_cmsp_per_page( 'events' );
+	}
+	return $per_page;
+}
+add_filter( 'get_user_option_edit_nydla_event_per_page', 'nydla_cmsp_default_events_screen_per_page' );
