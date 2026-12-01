@@ -202,6 +202,12 @@
 	margin: 1.25rem 0 0;
 }
 
+.nydla-cmsp__events-section.is-loading {
+	opacity: 0.55;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
+}
+
 .nydla-cmsp__page-list {
 	list-style: none;
 	margin: 0;
