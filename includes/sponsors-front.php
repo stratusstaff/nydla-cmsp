@@ -66,7 +66,6 @@ function nydla_cmsp_render_sponsors_panel( array $pager ) {
 	);
 
 	echo '<div class="nydla-cmsp__sponsors-panel" data-nydla-panel="sponsors" id="nydla-cmsp-sponsors">';
-	nydla_cmsp_render_pagination( array_merge( $pagination, array( 'position' => 'top' ) ) );
 	nydla_cmsp_render_sponsor_list( $pager['items'] );
 	nydla_cmsp_render_pagination( array_merge( $pagination, array( 'position' => 'bottom' ) ) );
 	echo '</div>';
