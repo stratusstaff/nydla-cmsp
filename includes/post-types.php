@@ -22,7 +22,8 @@ function nydla_cmsp_register_post_types() {
 		'publicly_queryable'  => false,
 		'has_archive'         => false,
 		'rewrite'             => false,
-		'supports'            => array( 'title', 'thumbnail', 'page-attributes' ),
+		// custom-fields required for register_post_meta( show_in_rest ) to appear in REST.
+		'supports'            => array( 'title', 'thumbnail', 'page-attributes', 'custom-fields' ),
 		'menu_icon'           => 'dashicons-images-alt2',
 	);
 
@@ -54,7 +55,7 @@ function nydla_cmsp_register_post_types() {
 					'edit_item'     => __( 'Edit Event', 'nydla-cmsp' ),
 					'search_items'  => __( 'Search Events', 'nydla-cmsp' ),
 				),
-				'supports' => array( 'title', 'thumbnail', 'page-attributes', 'excerpt' ),
+				'supports' => array( 'title', 'thumbnail', 'page-attributes', 'excerpt', 'custom-fields' ),
 			)
 		)
 	);
@@ -71,7 +72,7 @@ function nydla_cmsp_register_post_types() {
 					'edit_item'     => __( 'Edit Podcast', 'nydla-cmsp' ),
 					'search_items'  => __( 'Search Podcasts', 'nydla-cmsp' ),
 				),
-				'supports' => array( 'title', 'thumbnail', 'page-attributes', 'excerpt' ),
+				'supports' => array( 'title', 'thumbnail', 'page-attributes', 'excerpt', 'custom-fields' ),
 			)
 		)
 	);

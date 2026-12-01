@@ -94,6 +94,56 @@ function nydla_cmsp_event_timestamp( $post ) {
 }
 
 /**
+ * Allow placeholder "#" plus normal URLs (esc_url_raw alone drops "#").
+ *
+ * @param mixed $value Raw value.
+ * @return string
+ */
+function nydla_cmsp_sanitize_url_meta( $value ) {
+	$value = trim( (string) $value );
+	if ( '' === $value || '#' === $value ) {
+		return $value;
+	}
+	return (string) esc_url_raw( $value );
+}
+
+/**
+ * Normalize event datetime for REST / admin storage.
+ *
+ * @param mixed $value Raw value.
+ * @return string
+ */
+function nydla_cmsp_sanitize_datetime_meta( $value ) {
+	return nydla_cmsp_normalize_event_datetime( (string) $value );
+}
+
+/**
+ * Keep display date in sync when datetime is written via REST.
+ *
+ * @param int    $meta_id    Meta ID.
+ * @param int    $object_id  Post ID.
+ * @param string $meta_key   Meta key.
+ * @param mixed  $meta_value Meta value.
+ */
+function nydla_cmsp_sync_event_date_display( $meta_id, $object_id, $meta_key, $meta_value ) {
+	if ( '_nydla_datetime' !== $meta_key ) {
+		return;
+	}
+	$post = get_post( $object_id );
+	if ( ! $post || 'nydla_event' !== $post->post_type ) {
+		return;
+	}
+	$mysql = nydla_cmsp_normalize_event_datetime( (string) $meta_value );
+	if ( $mysql ) {
+		update_post_meta( $object_id, '_nydla_date', nydla_cmsp_format_event_datetime( $mysql ) );
+	} else {
+		delete_post_meta( $object_id, '_nydla_date' );
+	}
+}
+add_action( 'added_post_meta', 'nydla_cmsp_sync_event_date_display', 10, 4 );
+add_action( 'updated_post_meta', 'nydla_cmsp_sync_event_date_display', 10, 4 );
+
+/**
  * Expose CMSP meta on REST for bulk/API updates.
  */
 function nydla_cmsp_register_rest_meta() {
@@ -108,12 +158,33 @@ function nydla_cmsp_register_rest_meta() {
 	);
 
 	foreach ( array( 'nydla_sponsor', 'nydla_event', 'nydla_podcast' ) as $type ) {
-		register_post_meta( $type, '_nydla_url', array_merge( $common, array( 'sanitize_callback' => 'esc_url_raw' ) ) );
+		register_post_meta(
+			$type,
+			'_nydla_url',
+			array_merge(
+				$common,
+				array( 'sanitize_callback' => 'nydla_cmsp_sanitize_url_meta' )
+			)
+		);
 		register_post_meta( $type, '_nydla_active', $common );
 	}
 
-	register_post_meta( 'nydla_sponsor', '_nydla_page_url', array_merge( $common, array( 'sanitize_callback' => 'esc_url_raw' ) ) );
-	register_post_meta( 'nydla_event', '_nydla_datetime', $common );
+	register_post_meta(
+		'nydla_sponsor',
+		'_nydla_page_url',
+		array_merge(
+			$common,
+			array( 'sanitize_callback' => 'nydla_cmsp_sanitize_url_meta' )
+		)
+	);
+	register_post_meta(
+		'nydla_event',
+		'_nydla_datetime',
+		array_merge(
+			$common,
+			array( 'sanitize_callback' => 'nydla_cmsp_sanitize_datetime_meta' )
+		)
+	);
 	register_post_meta( 'nydla_event', '_nydla_date', $common );
 	register_post_meta( 'nydla_event', '_nydla_venue', $common );
 	register_post_meta(

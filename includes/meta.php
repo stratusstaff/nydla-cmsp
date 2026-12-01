@@ -145,7 +145,7 @@ function nydla_cmsp_save_meta( $post_id ) {
 		return;
 	}
 
-	$url = isset( $_POST['nydla_url'] ) ? esc_url_raw( wp_unslash( $_POST['nydla_url'] ) ) : '';
+	$url = isset( $_POST['nydla_url'] ) ? nydla_cmsp_sanitize_url_meta( wp_unslash( $_POST['nydla_url'] ) ) : '';
 	update_post_meta( $post_id, '_nydla_url', $url );
 	update_post_meta( $post_id, '_nydla_active', isset( $_POST['nydla_active'] ) ? '1' : '0' );
 
