@@ -17,7 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function nydla_cmsp_per_page( $type = 'events' ) {
 	$type = sanitize_key( $type );
-	$default = 6;
+	$defaults = array(
+		'events'   => 6,
+		'sponsors' => 8,
+		'podcasts' => 6,
+	);
+	$default = isset( $defaults[ $type ] ) ? (int) $defaults[ $type ] : 6;
 	/**
 	 * Filter CMSP gallery page size.
 	 *
