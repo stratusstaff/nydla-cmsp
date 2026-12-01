@@ -111,6 +111,7 @@ function nydla_cmsp_paged_url( $param, $page, array $siblings = array(), $fragme
  *   @type array  $siblings  Sibling page params to preserve.
  *   @type string $fragment  Hash target.
  *   @type string $label     Aria label.
+ *   @type string $position  Optional top|bottom class modifier.
  * }
  */
 function nydla_cmsp_render_pagination( array $args ) {
@@ -121,6 +122,7 @@ function nydla_cmsp_render_pagination( array $args ) {
 	$siblings = isset( $args['siblings'] ) && is_array( $args['siblings'] ) ? $args['siblings'] : array();
 	$fragment = isset( $args['fragment'] ) ? (string) $args['fragment'] : '';
 	$label    = isset( $args['label'] ) ? (string) $args['label'] : __( 'Pagination', 'nydla-cmsp' );
+	$position = isset( $args['position'] ) ? sanitize_key( (string) $args['position'] ) : '';
 
 	if ( $pages <= 1 || $total <= 0 || '' === $param ) {
 		return;
@@ -134,8 +136,14 @@ function nydla_cmsp_render_pagination( array $args ) {
 	}
 	$window = array_values( array_unique( $window ) );
 	sort( $window, SORT_NUMERIC );
+
+	$nav_class = 'nydla-cmsp__pagination';
+	if ( in_array( $position, array( 'top', 'bottom' ), true ) ) {
+		$nav_class .= ' nydla-cmsp__pagination--' . $position;
+		$label     .= ' (' . $position . ')';
+	}
 	?>
-	<nav class="nydla-cmsp__pagination" aria-label="<?php echo esc_attr( $label ); ?>">
+	<nav class="<?php echo esc_attr( $nav_class ); ?>" aria-label="<?php echo esc_attr( $label ); ?>">
 		<?php if ( $page > 1 ) : ?>
 			<a class="nydla-cmsp__page-link nydla-cmsp__page-link--prev" href="<?php echo esc_url( nydla_cmsp_paged_url( $param, $page - 1, $siblings, $fragment ) ); ?>">
 				<?php esc_html_e( 'Previous', 'nydla-cmsp' ); ?>

@@ -194,6 +194,14 @@
 	margin: 1.25rem 0 0;
 }
 
+.nydla-cmsp__pagination--top {
+	margin: 0 0 1.25rem;
+}
+
+.nydla-cmsp__pagination--bottom {
+	margin: 1.25rem 0 0;
+}
+
 .nydla-cmsp__page-list {
 	list-style: none;
 	margin: 0;
