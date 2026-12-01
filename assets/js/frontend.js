@@ -1,5 +1,5 @@
 /**
- * NYDLA CMSP — podcast filters + events AJAX pagination.
+ * NYDLA CMSP — podcast filters + events/sponsors AJAX pagination.
  */
 (function () {
 	'use strict';
@@ -144,6 +144,95 @@
 		});
 	}
 
+	function initSponsorsAjax() {
+		var root = document.querySelector('.nydla-cmsp--sponsors[data-nydla-cmsp="sponsors"]');
+		var cfg = window.nydlaCmsp || null;
+		if (!root || !cfg || !cfg.ajaxUrl || !cfg.sponsorsNonce) {
+			return;
+		}
+		if (!root.querySelector('[data-nydla-panel="sponsors"]')) {
+			return;
+		}
+
+		var busy = false;
+
+		function loadPanel(href, opts) {
+			opts = opts || {};
+			var panel = root.querySelector('[data-nydla-panel="sponsors"]');
+			if (!panel || busy) {
+				return Promise.resolve();
+			}
+
+			var page = pageFromUrl(href, 'nydla_sp');
+			var params = new URLSearchParams({
+				action: 'nydla_cmsp_sponsors_page',
+				nonce: cfg.sponsorsNonce,
+				nydla_sp: String(page)
+			});
+			var lockY = typeof opts.lockY === 'number' ? opts.lockY : root.getBoundingClientRect().top;
+
+			busy = true;
+			root.classList.add('is-loading');
+
+			return fetch(cfg.ajaxUrl + '?' + params.toString(), {
+				credentials: 'same-origin',
+				headers: { Accept: 'application/json' }
+			})
+				.then(function (res) {
+					return res.json();
+				})
+				.then(function (json) {
+					if (!json || !json.success || !json.data || !json.data.html) {
+						throw new Error('bad response');
+					}
+					var wrap = document.createElement('div');
+					wrap.innerHTML = json.data.html;
+					var next = wrap.firstElementChild;
+					if (!next) {
+						throw new Error('empty panel');
+					}
+					panel.replaceWith(next);
+					if (opts.pushUrl && json.data.url && window.history && window.history.pushState) {
+						window.history.pushState({ nydlaCmspSponsors: true }, '', json.data.url);
+					}
+					var delta = root.getBoundingClientRect().top - lockY;
+					if (delta) {
+						window.scrollBy(0, delta);
+					}
+				})
+				.catch(function () {
+					if (!opts.softFail) {
+						window.location.href = href;
+					}
+				})
+				.finally(function () {
+					busy = false;
+					root.classList.remove('is-loading');
+				});
+		}
+
+		root.addEventListener('click', function (e) {
+			var link = e.target.closest('a.nydla-cmsp__page-link');
+			if (!link || !root.contains(link)) {
+				return;
+			}
+			e.preventDefault();
+			loadPanel(link.href, {
+				pushUrl: true,
+				lockY: root.getBoundingClientRect().top
+			});
+		});
+
+		window.addEventListener('popstate', function () {
+			loadPanel(window.location.href, {
+				pushUrl: false,
+				softFail: true,
+				lockY: root.getBoundingClientRect().top
+			});
+		});
+	}
+
 	initPodcastFilters();
 	initEventsAjax();
+	initSponsorsAjax();
 })();

@@ -33,8 +33,9 @@ function nydla_cmsp_enqueue_front() {
 		'nydla-cmsp',
 		'nydlaCmsp',
 		array(
-			'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
-			'eventsNonce' => wp_create_nonce( 'nydla_cmsp_events' ),
+			'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+			'eventsNonce'   => wp_create_nonce( 'nydla_cmsp_events' ),
+			'sponsorsNonce' => wp_create_nonce( 'nydla_cmsp_sponsors' ),
 		)
 	);
 	wp_enqueue_style( 'nydla-cmsp' );

@@ -56,6 +56,15 @@ function nydla_cmsp_shortcode( $atts ) {
 		$layout = ( 'sponsors' === $type ) ? 'grid' : $type;
 	}
 
+	// Paginate only the Sponsors page gallery. Homepage Customizer carousel is separate;
+	// a bare [NYDLA-CMSP type="sponsors"] elsewhere (e.g. Home) stays a full unpaged grid.
+	$paginate = (
+		'sponsors' === $type
+		&& (int) $atts['limit'] <= 0
+		&& function_exists( 'is_page' )
+		&& is_page( 'sponsors' )
+	);
+
 	ob_start();
 	$template = NYDLA_CMSP_DIR . 'templates/' . $type . '.php';
 	if ( file_exists( $template ) ) {

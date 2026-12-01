@@ -3,7 +3,7 @@
  * Plugin Name: NYDLA CMSP
  * Plugin URI: https://bezledastudios.com/
  * Description: Content-management shortcodes for NYDLA — sponsors logos, event banners, and podcast tiles. Admin-managed; front end via [NYDLA-CMSP].
- * Version: 1.0.5
+ * Version: 1.0.6
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: Bez Leda Studios
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NYDLA_CMSP_VERSION', '1.0.5' );
+define( 'NYDLA_CMSP_VERSION', '1.0.6' );
 define( 'NYDLA_CMSP_FILE', __FILE__ );
 define( 'NYDLA_CMSP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'NYDLA_CMSP_URI', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,7 @@ require_once NYDLA_CMSP_DIR . 'includes/meta.php';
 require_once NYDLA_CMSP_DIR . 'includes/query.php';
 require_once NYDLA_CMSP_DIR . 'includes/pagination.php';
 require_once NYDLA_CMSP_DIR . 'includes/events-front.php';
+require_once NYDLA_CMSP_DIR . 'includes/sponsors-front.php';
 require_once NYDLA_CMSP_DIR . 'includes/shortcode.php';
 require_once NYDLA_CMSP_DIR . 'includes/assets.php';
 require_once NYDLA_CMSP_DIR . 'includes/admin.php';

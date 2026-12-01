@@ -107,3 +107,66 @@ function nydla_cmsp_maybe_seed() {
 	update_option( 'nydla_cmsp_seeded_v1', 1, false );
 }
 add_action( 'admin_init', 'nydla_cmsp_maybe_seed' );
+
+/**
+ * Ensure enough active sponsors exist to demo front + admin pagination.
+ */
+function nydla_cmsp_maybe_seed_sponsors_pager() {
+	if ( get_option( 'nydla_cmsp_sponsors_pager_seed_v1' ) ) {
+		return;
+	}
+
+	$count = (int) wp_count_posts( 'nydla_sponsor' )->publish;
+	$need  = 24 - $count;
+	if ( $need <= 0 ) {
+		update_option( 'nydla_cmsp_sponsors_pager_seed_v1', 1, false );
+		return;
+	}
+
+	$names = array(
+		'AireSpring',
+		'Barco',
+		'Dialpad',
+		'DTEN',
+		'Logitech',
+		'Lenovo',
+		'Poly',
+		'RingCentral',
+		'Salesforce',
+		'Sennheiser',
+		'StratusStaff',
+		'TAC-USA',
+		'Yealink',
+		'Avaya',
+		'Jabra',
+		'Mitel',
+		'HP Poly',
+		'Crestron',
+		'Shure',
+		'Net2Phone',
+		'Pexip',
+		'VergeSense',
+		'LG Business',
+		'QSC',
+	);
+
+	$order = $count + 1;
+	for ( $i = 0; $i < $need && $i < count( $names ); $i++ ) {
+		$id = wp_insert_post(
+			array(
+				'post_type'   => 'nydla_sponsor',
+				'post_title'  => $names[ $i ] . ' (demo)',
+				'post_status' => 'publish',
+				'menu_order'  => $order + $i,
+			),
+			true
+		);
+		if ( ! is_wp_error( $id ) ) {
+			update_post_meta( $id, '_nydla_url', 'https://nydla.com/' );
+			update_post_meta( $id, '_nydla_active', '1' );
+		}
+	}
+
+	update_option( 'nydla_cmsp_sponsors_pager_seed_v1', 1, false );
+}
+add_action( 'admin_init', 'nydla_cmsp_maybe_seed_sponsors_pager' );
