@@ -71,6 +71,7 @@
 				nydla_up: String(up),
 				nydla_past: String(past)
 			});
+			var lockY = typeof opts.lockY === 'number' ? opts.lockY : sectionEl.getBoundingClientRect().top;
 
 			busy[section] = true;
 			sectionEl.classList.add('is-loading');
@@ -96,13 +97,9 @@
 					if (opts.pushUrl && json.data.url && window.history && window.history.pushState) {
 						window.history.pushState({ nydlaCmsp: true }, '', json.data.url);
 					}
-					if (opts.scroll !== false) {
-						var heading = sectionEl.querySelector('.nydla-cmsp__events-heading');
-						if (heading && typeof heading.focus === 'function') {
-							heading.setAttribute('tabindex', '-1');
-							heading.focus({ preventScroll: true });
-						}
-						sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+					var delta = sectionEl.getBoundingClientRect().top - lockY;
+					if (delta) {
+						window.scrollBy(0, delta);
 					}
 				})
 				.catch(function () {
@@ -126,7 +123,10 @@
 				return;
 			}
 			e.preventDefault();
-			loadPanel(sectionEl, link.href, { pushUrl: true });
+			loadPanel(sectionEl, link.href, {
+				pushUrl: true,
+				lockY: sectionEl.getBoundingClientRect().top
+			});
 		});
 
 		window.addEventListener('popstate', function () {
@@ -134,7 +134,11 @@
 			['upcoming', 'past'].forEach(function (section) {
 				var sectionEl = root.querySelector('[data-nydla-section="' + section + '"]');
 				if (sectionEl) {
-					loadPanel(sectionEl, href, { pushUrl: false, scroll: false, softFail: true });
+					loadPanel(sectionEl, href, {
+						pushUrl: false,
+						softFail: true,
+						lockY: sectionEl.getBoundingClientRect().top
+					});
 				}
 			});
 		});

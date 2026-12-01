@@ -190,8 +190,9 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.65rem 0.85rem;
+	gap: 0.5rem 0.5rem;
 	margin: 1.25rem 0 0;
+	line-height: 1;
 }
 
 .nydla-cmsp__pagination--top {
@@ -212,23 +213,37 @@
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	display: flex;
+	display: inline-flex;
 	flex-wrap: wrap;
-	gap: 0.35rem;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.nydla-cmsp__page-list > li {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	line-height: 1;
 }
 
 .nydla-cmsp__page-link {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 2.25rem;
-	padding: 0.45rem 0.75rem;
+	height: 2.5rem;
+	min-width: 2.5rem;
+	padding: 0 0.85rem;
+	margin: 0;
 	border: 1px solid rgba(19, 35, 58, 0.18);
 	background: #fff;
 	color: #13233a;
 	text-decoration: none;
 	font-size: 0.85rem;
 	font-weight: 700;
+	line-height: 1;
+	vertical-align: middle;
 }
 
 .nydla-cmsp__page-link.is-current {
@@ -247,16 +262,26 @@
 	border-color: #c9852a;
 }
 
-.nydla-cmsp__page-ellipsis span {
-	display: inline-block;
-	padding: 0.45rem 0.25rem;
+.nydla-cmsp__page-ellipsis {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 2.5rem;
+	min-width: 1.5rem;
 	color: #3a4f6a;
 }
 
+.nydla-cmsp__page-ellipsis span {
+	display: block;
+	line-height: 1;
+	padding: 0;
+}
+
 .nydla-cmsp__page-status {
-	margin: 0;
+	margin: 0.15rem 0 0;
 	width: 100%;
 	font-size: 0.8rem;
+	line-height: 1.3;
 	color: #3a4f6a;
 }
 
