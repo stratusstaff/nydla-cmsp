@@ -252,7 +252,7 @@ function nydla_cmsp_render_sponsor_profiles_page() {
 		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'A profile name or slug is required.', 'nydla-cmsp' ) . '</p></div>';
 	}
 	?>
-	<div class="wrap nydla-cmsp-admin nydla-cmsp-admin--profiles">
+	<div class="wrap nydla-cmsp-admin">
 		<h1><?php esc_html_e( 'Sponsors', 'nydla-cmsp' ); ?></h1>
 		<?php nydla_cmsp_render_admin_tabs( 'sponsors', 'profiles' ); ?>
 		<p class="nydla-cmsp-admin__intro">

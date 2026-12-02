@@ -1,10 +1,11 @@
-/* NYDLA CMSP — admin */
+/* NYDLA CMSP — admin (Display + Profiles) */
+
 .nydla-cmsp-admin-tabs {
 	margin: 12px 0 16px;
 }
 
 .nydla-cmsp-admin {
-	max-width: 920px;
+	max-width: 760px;
 	margin-top: 8px;
 }
 
@@ -14,7 +15,6 @@
 
 .nydla-cmsp-admin__intro {
 	margin: 0 0 1.25rem;
-	max-width: 46rem;
 	color: #50575e;
 	font-size: 14px;
 	line-height: 1.55;
@@ -32,6 +32,7 @@
 	border-radius: 4px;
 	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 	overflow: hidden;
+	min-width: 0;
 }
 
 .nydla-cmsp-admin__card-head {
@@ -105,8 +106,61 @@
 	box-sizing: border-box;
 }
 
-.nydla-cmsp-admin--profiles {
-	max-width: 760px;
+.nydla-cmsp-admin__check {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.35rem;
+	font-weight: 500;
+}
+
+.nydla-cmsp-admin__check input {
+	margin: 0;
+}
+
+.nydla-cmsp-admin__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.85rem;
+	margin: 0 0 1.5rem;
+}
+
+.nydla-cmsp-admin__actions .button-primary {
+	margin: 0;
+}
+
+.nydla-cmsp-admin__examples {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.55rem;
+}
+
+.nydla-cmsp-admin__examples li {
+	margin: 0;
+	min-width: 0;
+}
+
+.nydla-cmsp-admin__examples code {
+	display: block;
+	padding: 0.55rem 0.7rem;
+	background: #f0f0f1;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	font-size: 12px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+	white-space: normal;
+}
+
+.nydla-cmsp-admin__help {
+	margin: 1rem 0 0;
+	color: #50575e;
+	font-size: 13px;
+	line-height: 1.5;
 }
 
 .nydla-cmsp-admin__empty {
@@ -118,6 +172,7 @@
 
 .nydla-cmsp-admin__table-wrap {
 	overflow-x: auto;
+	min-width: 0;
 }
 
 .nydla-cmsp-admin__table {
@@ -145,86 +200,8 @@
 	font-size: inherit;
 }
 
-.nydla-cmsp-admin__check {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	margin-top: 0.35rem;
-	font-weight: 500;
-}
-
-.nydla-cmsp-admin__check input {
-	margin: 0;
-}
-
-.nydla-cmsp-admin__actions {
-	display: flex;
-	align-items: center;
-	gap: 0.85rem;
-	margin: 0 0 1.5rem;
-}
-
-.nydla-cmsp-admin__actions .button-primary {
-	margin: 0;
-}
-
-.nydla-cmsp-admin__side {
-	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-	gap: 1rem;
-	align-items: start;
-}
-
-.nydla-cmsp-admin__panel {
-	background: #fff;
-	border: 1px solid #c3c4c7;
-	border-radius: 4px;
-	padding: 1rem 1.15rem 1.15rem;
-}
-
-.nydla-cmsp-admin__panel h2 {
-	margin: 0 0 0.65rem;
-	font-size: 14px;
-}
-
-.nydla-cmsp-admin__examples {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	display: grid;
-	gap: 0.55rem;
-}
-
-.nydla-cmsp-admin__examples li {
-	margin: 0;
-}
-
-.nydla-cmsp-admin__examples code {
-	display: block;
-	padding: 0.55rem 0.7rem;
-	background: #f0f0f1;
-	border: 1px solid #dcdcde;
-	border-radius: 3px;
-	font-size: 12px;
-	line-height: 1.45;
-	overflow-x: auto;
-	white-space: nowrap;
-}
-
-.nydla-cmsp-admin__panel p {
-	margin: 0 0 0.75rem;
-	color: #50575e;
-	font-size: 13px;
-	line-height: 1.5;
-}
-
-.nydla-cmsp-admin__panel p:last-child {
-	margin-bottom: 0;
-}
-
 @media (max-width: 782px) {
-	.nydla-cmsp-admin__fields,
-	.nydla-cmsp-admin__side {
+	.nydla-cmsp-admin__fields {
 		grid-template-columns: 1fr;
 	}
 

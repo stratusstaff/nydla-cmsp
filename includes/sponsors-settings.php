@@ -331,27 +331,25 @@ function nydla_cmsp_render_sponsors_settings_page() {
 
 			<div class="nydla-cmsp-admin__actions">
 				<?php submit_button( __( 'Save changes', 'nydla-cmsp' ), 'primary', 'submit', false ); ?>
-				<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>">
-					<?php esc_html_e( 'Manage display profiles', 'nydla-cmsp' ); ?>
-				</a>
 			</div>
 		</form>
 
-		<div class="nydla-cmsp-admin__side">
-			<section class="nydla-cmsp-admin__panel">
+		<section class="nydla-cmsp-admin__card">
+			<div class="nydla-cmsp-admin__card-head">
 				<h2><?php esc_html_e( 'Shortcode examples', 'nydla-cmsp' ); ?></h2>
+				<p><?php esc_html_e( 'Copy into a page or block', 'nydla-cmsp' ); ?></p>
+			</div>
+			<div class="nydla-cmsp-admin__card-body">
 				<ul class="nydla-cmsp-admin__examples">
 					<li><code>[NYDLA-CMSP type="sponsors" layout="grid"]</code></li>
 					<li><code>[NYDLA-CMSP type="sponsors" layout="carousel" speed="fast" size="small" limit="10"]</code></li>
 					<li><code>[NYDLA-CMSP type="sponsors" profile="homepage-logos"]</code></li>
 				</ul>
-			</section>
-			<section class="nydla-cmsp-admin__panel">
-				<h2><?php esc_html_e( 'Profiles tip', 'nydla-cmsp' ); ?></h2>
-				<p><?php esc_html_e( 'Create named setups like “Homepage logos” or “Large slow carousel”, then place them with profile="slug". Leave profile fields blank to inherit these defaults.', 'nydla-cmsp' ); ?></p>
-				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>"><?php esc_html_e( 'Add a display profile →', 'nydla-cmsp' ); ?></a></p>
-			</section>
-		</div>
+				<p class="nydla-cmsp-admin__help">
+					<?php esc_html_e( 'Need a named setup? Use the Profiles tab — blank profile fields inherit these Display defaults.', 'nydla-cmsp' ); ?>
+				</p>
+			</div>
+		</section>
 	</div>
 	<?php
 }
