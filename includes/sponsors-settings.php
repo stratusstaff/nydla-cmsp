@@ -330,7 +330,7 @@ function nydla_cmsp_render_sponsors_settings_page() {
 
 			<div class="nydla-cmsp-admin__actions">
 				<?php submit_button( __( 'Save changes', 'nydla-cmsp' ), 'primary', 'submit', false ); ?>
-				<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=nydla_sponsor_profile' ) ); ?>">
+				<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>">
 					<?php esc_html_e( 'Manage display profiles', 'nydla-cmsp' ); ?>
 				</a>
 			</div>
@@ -348,7 +348,7 @@ function nydla_cmsp_render_sponsors_settings_page() {
 			<section class="nydla-cmsp-admin__panel">
 				<h2><?php esc_html_e( 'Profiles tip', 'nydla-cmsp' ); ?></h2>
 				<p><?php esc_html_e( 'Create named setups like “Homepage logos” or “Large slow carousel”, then place them with profile="slug". Leave profile fields blank to inherit these defaults.', 'nydla-cmsp' ); ?></p>
-				<p><a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=nydla_sponsor_profile' ) ); ?>"><?php esc_html_e( 'Add a display profile →', 'nydla-cmsp' ); ?></a></p>
+				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>"><?php esc_html_e( 'Add a display profile →', 'nydla-cmsp' ); ?></a></p>
 			</section>
 		</div>
 	</div>

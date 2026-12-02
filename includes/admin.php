@@ -42,19 +42,20 @@ function nydla_cmsp_admin_menu() {
 
 	add_submenu_page(
 		'nydla-cmsp',
-		__( 'Sponsor display profiles', 'nydla-cmsp' ),
-		__( 'Sponsor profiles', 'nydla-cmsp' ),
-		'edit_posts',
-		'edit.php?post_type=nydla_sponsor_profile'
-	);
-
-	add_submenu_page(
-		'nydla-cmsp',
 		__( 'Sponsors display', 'nydla-cmsp' ),
 		__( 'Sponsors display', 'nydla-cmsp' ),
 		'manage_options',
 		'nydla-cmsp-sponsors-display',
 		'nydla_cmsp_render_sponsors_settings_page'
+	);
+
+	add_submenu_page(
+		'nydla-cmsp',
+		__( 'Sponsor display profiles', 'nydla-cmsp' ),
+		__( 'Sponsor profiles', 'nydla-cmsp' ),
+		'manage_options',
+		'nydla-cmsp-sponsor-profiles',
+		'nydla_cmsp_render_sponsor_profiles_page'
 	);
 
 	add_submenu_page(
@@ -94,7 +95,7 @@ function nydla_cmsp_parent_file( $parent ) {
 	if ( ! $current_screen ) {
 		return $parent;
 	}
-	if ( in_array( $current_screen->post_type, array( 'nydla_sponsor', 'nydla_sponsor_profile', 'nydla_event', 'nydla_podcast' ), true ) ) {
+	if ( in_array( $current_screen->post_type, array( 'nydla_sponsor', 'nydla_event', 'nydla_podcast' ), true ) ) {
 		return 'nydla-cmsp';
 	}
 	if ( 'nydla_podcast_cat' === $current_screen->taxonomy ) {

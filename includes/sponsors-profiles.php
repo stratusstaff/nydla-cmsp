@@ -1,6 +1,6 @@
 <?php
 /**
- * Sponsors display profiles (named grid/carousel collections).
+ * Sponsors display profiles — named grid/carousel presets (options + admin.php page).
  *
  * @package Nydla_Cmsp
  */
@@ -10,225 +10,112 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Register profile CPT.
+ * Option key for saved profiles.
+ *
+ * @return string
  */
-function nydla_cmsp_register_sponsor_profiles() {
-	register_post_type(
-		'nydla_sponsor_profile',
-		array(
-			'labels'              => array(
-				'name'          => __( 'Sponsor display profiles', 'nydla-cmsp' ),
-				'singular_name' => __( 'Sponsor display profile', 'nydla-cmsp' ),
-				'add_new_item'  => __( 'Add display profile', 'nydla-cmsp' ),
-				'edit_item'     => __( 'Edit display profile', 'nydla-cmsp' ),
-				'search_items'  => __( 'Search display profiles', 'nydla-cmsp' ),
-			),
-			'public'              => false,
-			'show_ui'             => true,
-			'show_in_menu'        => false,
-			'show_in_rest'        => false,
-			'exclude_from_search' => true,
-			'publicly_queryable'  => false,
-			'has_archive'         => false,
-			'rewrite'             => false,
-			'supports'            => array( 'title' ),
-		)
-	);
+function nydla_cmsp_sponsor_profiles_key() {
+	return 'nydla_cmsp_sponsor_profiles';
 }
-add_action( 'init', 'nydla_cmsp_register_sponsor_profiles' );
 
 /**
- * Profile meta keys + defaults (empty string = inherit global default).
+ * Empty profile field set (blank = inherit module defaults).
  *
  * @return array<string, mixed>
  */
-function nydla_cmsp_sponsor_profile_meta_defaults() {
+function nydla_cmsp_sponsor_profile_blank() {
 	return array(
-		'_nydla_layout'           => '',
-		'_nydla_limit'            => '',
-		'_nydla_per_page'         => '',
-		'_nydla_columns'          => '',
-		'_nydla_carousel_size'    => '',
-		'_nydla_carousel_speed'   => '',
-		'_nydla_carousel_autoplay'=> '',
-		'_nydla_carousel_visible' => '',
-		'_nydla_paginate'         => '',
+		'title'    => '',
+		'layout'   => '',
+		'limit'    => '',
+		'per_page' => '',
+		'columns'  => '',
+		'size'     => '',
+		'speed'    => '',
+		'autoplay' => '',
+		'visible'  => '',
+		'paginate' => '',
 	);
 }
 
 /**
- * Meta box.
- */
-function nydla_cmsp_sponsor_profile_meta_boxes() {
-	add_meta_box(
-		'nydla_cmsp_sponsor_profile',
-		__( 'Display settings', 'nydla-cmsp' ),
-		'nydla_cmsp_render_sponsor_profile_meta_box',
-		'nydla_sponsor_profile',
-		'normal',
-		'high'
-	);
-}
-add_action( 'add_meta_boxes', 'nydla_cmsp_sponsor_profile_meta_boxes' );
-
-/**
- * Render profile meta box.
+ * All saved profiles keyed by slug.
  *
- * @param WP_Post $post Post.
+ * @return array<string, array<string, mixed>>
  */
-function nydla_cmsp_render_sponsor_profile_meta_box( $post ) {
-	wp_nonce_field( 'nydla_cmsp_sponsor_profile', 'nydla_cmsp_sponsor_profile_nonce' );
-	$vals = array();
-	foreach ( nydla_cmsp_sponsor_profile_meta_defaults() as $key => $default ) {
-		$vals[ $key ] = get_post_meta( $post->ID, $key, true );
-		if ( '' === $vals[ $key ] || false === $vals[ $key ] ) {
-			$vals[ $key ] = $default;
-		}
+function nydla_cmsp_get_sponsor_profiles() {
+	$stored = get_option( nydla_cmsp_sponsor_profiles_key(), array() );
+	if ( ! is_array( $stored ) ) {
+		return array();
 	}
-	$slug = $post->post_name ? $post->post_name : sanitize_title( $post->post_title );
-	?>
-	<p class="description">
-		<?php
-		printf(
-			/* translators: %s: shortcode example */
-			esc_html__( 'Leave fields blank to inherit Sponsors display defaults. Use: %s', 'nydla-cmsp' ),
-			'<code>[NYDLA-CMSP type="sponsors" profile="' . esc_html( $slug ? $slug : 'your-profile-slug' ) . '"]</code>'
-		);
-		?>
-	</p>
-	<table class="form-table" role="presentation">
-		<tr>
-			<th><label for="_nydla_layout"><?php esc_html_e( 'Layout', 'nydla-cmsp' ); ?></label></th>
-			<td>
-				<select name="_nydla_layout" id="_nydla_layout">
-					<option value="" <?php selected( $vals['_nydla_layout'], '' ); ?>><?php esc_html_e( '— inherit default —', 'nydla-cmsp' ); ?></option>
-					<option value="grid" <?php selected( $vals['_nydla_layout'], 'grid' ); ?>><?php esc_html_e( 'Grid', 'nydla-cmsp' ); ?></option>
-					<option value="carousel" <?php selected( $vals['_nydla_layout'], 'carousel' ); ?>><?php esc_html_e( 'Carousel', 'nydla-cmsp' ); ?></option>
-				</select>
-			</td>
-		</tr>
-		<tr>
-			<th><label for="_nydla_limit"><?php esc_html_e( 'Logo count (0 = all)', 'nydla-cmsp' ); ?></label></th>
-			<td><input type="number" min="0" max="100" class="small-text" name="_nydla_limit" id="_nydla_limit" value="<?php echo esc_attr( (string) $vals['_nydla_limit'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>"></td>
-		</tr>
-		<tr>
-			<th><?php esc_html_e( 'Grid options', 'nydla-cmsp' ); ?></th>
-			<td>
-				<label><?php esc_html_e( 'Per page', 'nydla-cmsp' ); ?>
-					<input type="number" min="1" max="48" class="small-text" name="_nydla_per_page" value="<?php echo esc_attr( (string) $vals['_nydla_per_page'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
-				</label>
-				&nbsp;
-				<label><?php esc_html_e( 'Columns', 'nydla-cmsp' ); ?>
-					<input type="number" min="2" max="6" class="small-text" name="_nydla_columns" value="<?php echo esc_attr( (string) $vals['_nydla_columns'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
-				</label>
-				&nbsp;
-				<label><?php esc_html_e( 'Paginate', 'nydla-cmsp' ); ?>
-					<select name="_nydla_paginate">
-						<option value="" <?php selected( $vals['_nydla_paginate'], '' ); ?>><?php esc_html_e( '— inherit / auto —', 'nydla-cmsp' ); ?></option>
-						<option value="auto" <?php selected( $vals['_nydla_paginate'], 'auto' ); ?>><?php esc_html_e( 'Auto (Sponsors page)', 'nydla-cmsp' ); ?></option>
-						<option value="1" <?php selected( $vals['_nydla_paginate'], '1' ); ?>><?php esc_html_e( 'Always', 'nydla-cmsp' ); ?></option>
-						<option value="0" <?php selected( $vals['_nydla_paginate'], '0' ); ?>><?php esc_html_e( 'Never', 'nydla-cmsp' ); ?></option>
-					</select>
-				</label>
-			</td>
-		</tr>
-		<tr>
-			<th><?php esc_html_e( 'Carousel options', 'nydla-cmsp' ); ?></th>
-			<td>
-				<label><?php esc_html_e( 'Size', 'nydla-cmsp' ); ?>
-					<select name="_nydla_carousel_size">
-						<option value="" <?php selected( $vals['_nydla_carousel_size'], '' ); ?>><?php esc_html_e( '— inherit —', 'nydla-cmsp' ); ?></option>
-						<option value="small" <?php selected( $vals['_nydla_carousel_size'], 'small' ); ?>><?php esc_html_e( 'Small', 'nydla-cmsp' ); ?></option>
-						<option value="medium" <?php selected( $vals['_nydla_carousel_size'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
-						<option value="large" <?php selected( $vals['_nydla_carousel_size'], 'large' ); ?>><?php esc_html_e( 'Large', 'nydla-cmsp' ); ?></option>
-					</select>
-				</label>
-				&nbsp;
-				<label><?php esc_html_e( 'Speed', 'nydla-cmsp' ); ?>
-					<select name="_nydla_carousel_speed">
-						<option value="" <?php selected( $vals['_nydla_carousel_speed'], '' ); ?>><?php esc_html_e( '— inherit —', 'nydla-cmsp' ); ?></option>
-						<option value="slow" <?php selected( $vals['_nydla_carousel_speed'], 'slow' ); ?>><?php esc_html_e( 'Slow', 'nydla-cmsp' ); ?></option>
-						<option value="medium" <?php selected( $vals['_nydla_carousel_speed'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
-						<option value="fast" <?php selected( $vals['_nydla_carousel_speed'], 'fast' ); ?>><?php esc_html_e( 'Fast', 'nydla-cmsp' ); ?></option>
-					</select>
-				</label>
-				&nbsp;
-				<label><?php esc_html_e( 'Visible slots', 'nydla-cmsp' ); ?>
-					<input type="number" min="2" max="10" class="small-text" name="_nydla_carousel_visible" value="<?php echo esc_attr( (string) $vals['_nydla_carousel_visible'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
-				</label>
-				<p>
-					<label><?php esc_html_e( 'Autoplay', 'nydla-cmsp' ); ?>
-						<select name="_nydla_carousel_autoplay">
-							<option value="" <?php selected( $vals['_nydla_carousel_autoplay'], '' ); ?>><?php esc_html_e( '— inherit —', 'nydla-cmsp' ); ?></option>
-							<option value="1" <?php selected( $vals['_nydla_carousel_autoplay'], '1' ); ?>><?php esc_html_e( 'On', 'nydla-cmsp' ); ?></option>
-							<option value="0" <?php selected( $vals['_nydla_carousel_autoplay'], '0' ); ?>><?php esc_html_e( 'Off', 'nydla-cmsp' ); ?></option>
-						</select>
-					</label>
-				</p>
-			</td>
-		</tr>
-	</table>
-	<?php
-}
-
-/**
- * Save profile meta.
- *
- * @param int $post_id Post ID.
- */
-function nydla_cmsp_save_sponsor_profile_meta( $post_id ) {
-	if ( ! isset( $_POST['nydla_cmsp_sponsor_profile_nonce'] ) ) {
-		return;
-	}
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nydla_cmsp_sponsor_profile_nonce'] ) ), 'nydla_cmsp_sponsor_profile' ) ) {
-		return;
-	}
-	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
-		return;
-	}
-	if ( ! current_user_can( 'edit_post', $post_id ) ) {
-		return;
-	}
-	if ( 'nydla_sponsor_profile' !== get_post_type( $post_id ) ) {
-		return;
-	}
-
-	$map = array(
-		'_nydla_layout'            => 'key',
-		'_nydla_limit'             => 'int_or_blank',
-		'_nydla_per_page'          => 'int_or_blank',
-		'_nydla_columns'           => 'int_or_blank',
-		'_nydla_carousel_size'     => 'key',
-		'_nydla_carousel_speed'    => 'key',
-		'_nydla_carousel_autoplay' => 'key',
-		'_nydla_carousel_visible'  => 'int_or_blank',
-		'_nydla_paginate'          => 'key',
-	);
-
-	foreach ( $map as $key => $kind ) {
-		$raw = isset( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		if ( 'int_or_blank' === $kind ) {
-			if ( '' === $raw || null === $raw ) {
-				delete_post_meta( $post_id, $key );
-			} else {
-				update_post_meta( $post_id, $key, (string) max( 0, (int) $raw ) );
-			}
+	$out = array();
+	foreach ( $stored as $slug => $profile ) {
+		$slug = sanitize_title( (string) $slug );
+		if ( ! $slug || ! is_array( $profile ) ) {
 			continue;
 		}
-		$val = sanitize_key( (string) $raw );
-		if ( '' === $val ) {
-			delete_post_meta( $post_id, $key );
-		} else {
-			update_post_meta( $post_id, $key, $val );
-		}
+		$out[ $slug ] = array_merge( nydla_cmsp_sponsor_profile_blank(), $profile );
 	}
+	return $out;
 }
-add_action( 'save_post_nydla_sponsor_profile', 'nydla_cmsp_save_sponsor_profile_meta' );
 
 /**
- * Load profile config by slug.
+ * Save full profiles map.
  *
- * @param string $slug Profile post_name.
+ * @param array $profiles Profiles keyed by slug.
+ */
+function nydla_cmsp_save_sponsor_profiles( array $profiles ) {
+	$clean = array();
+	foreach ( $profiles as $slug => $profile ) {
+		$slug = sanitize_title( (string) $slug );
+		if ( ! $slug || ! is_array( $profile ) ) {
+			continue;
+		}
+		$clean[ $slug ] = nydla_cmsp_sanitize_sponsor_profile( $profile );
+	}
+	update_option( nydla_cmsp_sponsor_profiles_key(), $clean, false );
+}
+
+/**
+ * Sanitize one profile row.
+ *
+ * @param array $input Raw.
+ * @return array<string, mixed>
+ */
+function nydla_cmsp_sanitize_sponsor_profile( array $input ) {
+	$out = nydla_cmsp_sponsor_profile_blank();
+	$out['title'] = isset( $input['title'] ) ? sanitize_text_field( (string) $input['title'] ) : '';
+
+	$layout = isset( $input['layout'] ) ? sanitize_key( (string) $input['layout'] ) : '';
+	$out['layout'] = in_array( $layout, array( 'grid', 'carousel' ), true ) ? $layout : '';
+
+	foreach ( array( 'limit', 'per_page', 'columns', 'visible' ) as $num_key ) {
+		if ( ! isset( $input[ $num_key ] ) || '' === $input[ $num_key ] ) {
+			$out[ $num_key ] = '';
+			continue;
+		}
+		$out[ $num_key ] = (string) max( 0, (int) $input[ $num_key ] );
+	}
+
+	$size = isset( $input['size'] ) ? sanitize_key( (string) $input['size'] ) : '';
+	$out['size'] = in_array( $size, array( 'small', 'medium', 'large' ), true ) ? $size : '';
+
+	$speed = isset( $input['speed'] ) ? sanitize_key( (string) $input['speed'] ) : '';
+	$out['speed'] = in_array( $speed, array( 'slow', 'medium', 'fast' ), true ) ? $speed : '';
+
+	$autoplay = isset( $input['autoplay'] ) ? sanitize_key( (string) $input['autoplay'] ) : '';
+	$out['autoplay'] = in_array( $autoplay, array( '0', '1' ), true ) ? $autoplay : '';
+
+	$paginate = isset( $input['paginate'] ) ? sanitize_key( (string) $input['paginate'] ) : '';
+	$out['paginate'] = in_array( $paginate, array( 'auto', '0', '1' ), true ) ? $paginate : '';
+
+	return $out;
+}
+
+/**
+ * Load profile config by slug for shortcode resolution.
+ *
+ * @param string $slug Profile slug.
  * @return array<string, mixed>|null
  */
 function nydla_cmsp_get_sponsor_profile_by_slug( $slug ) {
@@ -236,105 +123,297 @@ function nydla_cmsp_get_sponsor_profile_by_slug( $slug ) {
 	if ( ! $slug ) {
 		return null;
 	}
-	$posts = get_posts(
-		array(
-			'name'             => $slug,
-			'post_type'        => 'nydla_sponsor_profile',
-			'post_status'      => 'publish',
-			'posts_per_page'   => 1,
-			'no_found_rows'    => true,
-			'suppress_filters' => true,
-		)
-	);
-	if ( empty( $posts ) ) {
+	$profiles = nydla_cmsp_get_sponsor_profiles();
+	if ( empty( $profiles[ $slug ] ) ) {
 		return null;
 	}
-	return nydla_cmsp_sponsor_profile_to_config( $posts[0] );
+	return nydla_cmsp_sponsor_profile_to_config( $profiles[ $slug ] );
 }
 
 /**
- * Map profile post → display config keys (only set values).
+ * Map stored profile → display config keys (only explicit values).
  *
- * @param WP_Post $post Profile post.
+ * @param array $profile Stored profile.
  * @return array<string, mixed>
  */
-function nydla_cmsp_sponsor_profile_to_config( $post ) {
+function nydla_cmsp_sponsor_profile_to_config( array $profile ) {
 	$config = array();
-	$layout = (string) get_post_meta( $post->ID, '_nydla_layout', true );
-	if ( in_array( $layout, array( 'grid', 'carousel' ), true ) ) {
-		$config['layout'] = $layout;
+	if ( ! empty( $profile['layout'] ) ) {
+		$config['layout'] = $profile['layout'];
 	}
-	$limit = get_post_meta( $post->ID, '_nydla_limit', true );
-	if ( '' !== $limit && false !== $limit ) {
-		$config['limit'] = (int) $limit;
+	if ( '' !== $profile['limit'] && null !== $profile['limit'] ) {
+		$config['limit'] = (int) $profile['limit'];
 	}
-	$per_page = get_post_meta( $post->ID, '_nydla_per_page', true );
-	if ( '' !== $per_page && false !== $per_page ) {
-		$config['per_page'] = (int) $per_page;
+	if ( '' !== $profile['per_page'] && null !== $profile['per_page'] ) {
+		$config['per_page'] = (int) $profile['per_page'];
 	}
-	$columns = get_post_meta( $post->ID, '_nydla_columns', true );
-	if ( '' !== $columns && false !== $columns ) {
-		$config['columns'] = (int) $columns;
+	if ( '' !== $profile['columns'] && null !== $profile['columns'] ) {
+		$config['columns'] = (int) $profile['columns'];
 	}
-	$size = (string) get_post_meta( $post->ID, '_nydla_carousel_size', true );
-	if ( in_array( $size, array( 'small', 'medium', 'large' ), true ) ) {
-		$config['size'] = $size;
+	if ( ! empty( $profile['size'] ) ) {
+		$config['size'] = $profile['size'];
 	}
-	$speed = (string) get_post_meta( $post->ID, '_nydla_carousel_speed', true );
-	if ( in_array( $speed, array( 'slow', 'medium', 'fast' ), true ) ) {
-		$config['speed'] = $speed;
+	if ( ! empty( $profile['speed'] ) ) {
+		$config['speed'] = $profile['speed'];
 	}
-	$autoplay = get_post_meta( $post->ID, '_nydla_carousel_autoplay', true );
-	if ( '0' === (string) $autoplay || '1' === (string) $autoplay ) {
-		$config['autoplay'] = (int) $autoplay;
+	if ( '0' === (string) $profile['autoplay'] || '1' === (string) $profile['autoplay'] ) {
+		$config['autoplay'] = (int) $profile['autoplay'];
 	}
-	$visible = get_post_meta( $post->ID, '_nydla_carousel_visible', true );
-	if ( '' !== $visible && false !== $visible ) {
-		$config['visible'] = (int) $visible;
+	if ( '' !== $profile['visible'] && null !== $profile['visible'] ) {
+		$config['visible'] = (int) $profile['visible'];
 	}
-	$paginate = (string) get_post_meta( $post->ID, '_nydla_paginate', true );
-	if ( in_array( $paginate, array( 'auto', '0', '1' ), true ) ) {
-		$config['paginate'] = $paginate;
+	if ( ! empty( $profile['paginate'] ) || '0' === (string) $profile['paginate'] ) {
+		$config['paginate'] = $profile['paginate'];
 	}
 	return $config;
 }
 
 /**
- * Admin list column: shortcode.
- *
- * @param array $cols Columns.
- * @return array
+ * Handle save / delete actions for the profiles admin page.
  */
-function nydla_cmsp_sponsor_profile_columns( $cols ) {
-	$new = array();
-	foreach ( $cols as $key => $label ) {
-		$new[ $key ] = $label;
-		if ( 'title' === $key ) {
-			$new['nydla_shortcode'] = __( 'Shortcode', 'nydla-cmsp' );
-			$new['nydla_layout']    = __( 'Layout', 'nydla-cmsp' );
-		}
-	}
-	return $new;
-}
-add_filter( 'manage_nydla_sponsor_profile_posts_columns', 'nydla_cmsp_sponsor_profile_columns' );
-
-/**
- * Admin list column content.
- *
- * @param string $col Column.
- * @param int    $post_id Post ID.
- */
-function nydla_cmsp_sponsor_profile_column_content( $col, $post_id ) {
-	if ( 'nydla_shortcode' === $col ) {
-		$slug = get_post_field( 'post_name', $post_id );
-		if ( $slug ) {
-			echo '<code>[NYDLA-CMSP type="sponsors" profile="' . esc_html( $slug ) . '"]</code>';
-		}
+function nydla_cmsp_handle_sponsor_profiles_admin_post() {
+	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	if ( 'nydla_layout' === $col ) {
-		$layout = (string) get_post_meta( $post_id, '_nydla_layout', true );
-		echo esc_html( $layout ? $layout : __( 'inherit', 'nydla-cmsp' ) );
+	if ( empty( $_POST['nydla_cmsp_profiles_nonce'] ) ) {
+		return;
+	}
+	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nydla_cmsp_profiles_nonce'] ) ), 'nydla_cmsp_sponsor_profiles' ) ) {
+		return;
+	}
+
+	$profiles = nydla_cmsp_get_sponsor_profiles();
+	$action   = isset( $_POST['nydla_profiles_action'] ) ? sanitize_key( wp_unslash( $_POST['nydla_profiles_action'] ) ) : '';
+
+	if ( 'delete' === $action ) {
+		$slug = isset( $_POST['profile_slug'] ) ? sanitize_title( wp_unslash( $_POST['profile_slug'] ) ) : '';
+		if ( $slug && isset( $profiles[ $slug ] ) ) {
+			unset( $profiles[ $slug ] );
+			nydla_cmsp_save_sponsor_profiles( $profiles );
+			wp_safe_redirect( add_query_arg( array( 'page' => 'nydla-cmsp-sponsor-profiles', 'deleted' => '1' ), admin_url( 'admin.php' ) ) );
+			exit;
+		}
+	}
+
+	if ( 'save' === $action ) {
+		$title = isset( $_POST['profile_title'] ) ? sanitize_text_field( wp_unslash( $_POST['profile_title'] ) ) : '';
+		$slug  = isset( $_POST['profile_slug'] ) ? sanitize_title( wp_unslash( $_POST['profile_slug'] ) ) : '';
+		if ( ! $slug && $title ) {
+			$slug = sanitize_title( $title );
+		}
+		if ( ! $slug ) {
+			wp_safe_redirect( add_query_arg( array( 'page' => 'nydla-cmsp-sponsor-profiles', 'error' => 'slug' ), admin_url( 'admin.php' ) ) );
+			exit;
+		}
+		if ( ! $title ) {
+			$title = $slug;
+		}
+
+		$raw = isset( $_POST['profile'] ) && is_array( $_POST['profile'] ) ? wp_unslash( $_POST['profile'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$raw['title'] = $title;
+		$profiles[ $slug ] = nydla_cmsp_sanitize_sponsor_profile( $raw );
+		nydla_cmsp_save_sponsor_profiles( $profiles );
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'    => 'nydla-cmsp-sponsor-profiles',
+					'updated' => '1',
+					'edit'    => $slug,
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
 	}
 }
-add_action( 'manage_nydla_sponsor_profile_posts_custom_column', 'nydla_cmsp_sponsor_profile_column_content', 10, 2 );
+add_action( 'admin_init', 'nydla_cmsp_handle_sponsor_profiles_admin_post' );
+
+/**
+ * Admin page: list + edit profiles.
+ */
+function nydla_cmsp_render_sponsor_profiles_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$profiles = nydla_cmsp_get_sponsor_profiles();
+	$edit     = isset( $_GET['edit'] ) ? sanitize_title( wp_unslash( $_GET['edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$current  = $edit && isset( $profiles[ $edit ] ) ? $profiles[ $edit ] : nydla_cmsp_sponsor_profile_blank();
+	$is_edit  = ( $edit && isset( $profiles[ $edit ] ) );
+
+	if ( ! empty( $_GET['updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Profile saved.', 'nydla-cmsp' ) . '</p></div>';
+	}
+	if ( ! empty( $_GET['deleted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Profile deleted.', 'nydla-cmsp' ) . '</p></div>';
+	}
+	if ( ! empty( $_GET['error'] ) && 'slug' === $_GET['error'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'A profile name or slug is required.', 'nydla-cmsp' ) . '</p></div>';
+	}
+	?>
+	<div class="wrap nydla-cmsp-admin">
+		<h1><?php esc_html_e( 'Sponsor display profiles', 'nydla-cmsp' ); ?></h1>
+		<p class="nydla-cmsp-admin__intro">
+			<?php esc_html_e( 'Named presets for how sponsors render (grid or carousel, size, speed, logo count, etc.). Place one with profile="slug" in the shortcode. Blank fields inherit Sponsors display defaults.', 'nydla-cmsp' ); ?>
+		</p>
+
+		<div class="nydla-cmsp-admin__side">
+			<section class="nydla-cmsp-admin__card">
+				<div class="nydla-cmsp-admin__card-head">
+					<h2><?php echo $is_edit ? esc_html__( 'Edit profile', 'nydla-cmsp' ) : esc_html__( 'Add profile', 'nydla-cmsp' ); ?></h2>
+					<p>
+						<?php if ( $is_edit ) : ?>
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>"><?php esc_html_e( 'Add new instead', 'nydla-cmsp' ); ?></a>
+						<?php else : ?>
+							<?php esc_html_e( 'Create a reusable setup', 'nydla-cmsp' ); ?>
+						<?php endif; ?>
+					</p>
+				</div>
+				<div class="nydla-cmsp-admin__card-body">
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>">
+						<?php wp_nonce_field( 'nydla_cmsp_sponsor_profiles', 'nydla_cmsp_profiles_nonce' ); ?>
+						<input type="hidden" name="nydla_profiles_action" value="save">
+						<div class="nydla-cmsp-admin__fields">
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_title"><?php esc_html_e( 'Name', 'nydla-cmsp' ); ?></label>
+								<input type="text" name="profile_title" id="profile_title" class="regular-text" value="<?php echo esc_attr( (string) $current['title'] ); ?>" required>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_slug"><?php esc_html_e( 'Slug', 'nydla-cmsp' ); ?></label>
+								<input type="text" name="profile_slug" id="profile_slug" class="regular-text" value="<?php echo esc_attr( $is_edit ? $edit : '' ); ?>" <?php echo $is_edit ? 'readonly' : ''; ?> placeholder="<?php esc_attr_e( 'homepage-logos', 'nydla-cmsp' ); ?>">
+								<p class="description"><?php esc_html_e( 'Used in shortcode: profile="slug". Auto-generated from the name if left blank.', 'nydla-cmsp' ); ?></p>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_layout"><?php esc_html_e( 'Layout', 'nydla-cmsp' ); ?></label>
+								<select name="profile[layout]" id="profile_layout">
+									<option value="" <?php selected( $current['layout'], '' ); ?>><?php esc_html_e( '— inherit default —', 'nydla-cmsp' ); ?></option>
+									<option value="grid" <?php selected( $current['layout'], 'grid' ); ?>><?php esc_html_e( 'Grid', 'nydla-cmsp' ); ?></option>
+									<option value="carousel" <?php selected( $current['layout'], 'carousel' ); ?>><?php esc_html_e( 'Carousel', 'nydla-cmsp' ); ?></option>
+								</select>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_limit"><?php esc_html_e( 'Logo count (0 = all)', 'nydla-cmsp' ); ?></label>
+								<input type="number" min="0" max="100" name="profile[limit]" id="profile_limit" value="<?php echo esc_attr( (string) $current['limit'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
+							</div>
+						</div>
+
+						<h3 style="margin:1.25rem 0 .65rem;font-size:13px"><?php esc_html_e( 'Grid options', 'nydla-cmsp' ); ?></h3>
+						<div class="nydla-cmsp-admin__fields">
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_per_page"><?php esc_html_e( 'Per page', 'nydla-cmsp' ); ?></label>
+								<input type="number" min="1" max="48" name="profile[per_page]" id="profile_per_page" value="<?php echo esc_attr( (string) $current['per_page'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_columns"><?php esc_html_e( 'Columns', 'nydla-cmsp' ); ?></label>
+								<input type="number" min="2" max="6" name="profile[columns]" id="profile_columns" value="<?php echo esc_attr( (string) $current['columns'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_paginate"><?php esc_html_e( 'Paginate', 'nydla-cmsp' ); ?></label>
+								<select name="profile[paginate]" id="profile_paginate">
+									<option value="" <?php selected( $current['paginate'], '' ); ?>><?php esc_html_e( '— inherit / auto —', 'nydla-cmsp' ); ?></option>
+									<option value="auto" <?php selected( $current['paginate'], 'auto' ); ?>><?php esc_html_e( 'Auto (Sponsors page)', 'nydla-cmsp' ); ?></option>
+									<option value="1" <?php selected( $current['paginate'], '1' ); ?>><?php esc_html_e( 'Always', 'nydla-cmsp' ); ?></option>
+									<option value="0" <?php selected( $current['paginate'], '0' ); ?>><?php esc_html_e( 'Never', 'nydla-cmsp' ); ?></option>
+								</select>
+							</div>
+						</div>
+
+						<h3 style="margin:1.25rem 0 .65rem;font-size:13px"><?php esc_html_e( 'Carousel options', 'nydla-cmsp' ); ?></h3>
+						<div class="nydla-cmsp-admin__fields">
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_size"><?php esc_html_e( 'Size', 'nydla-cmsp' ); ?></label>
+								<select name="profile[size]" id="profile_size">
+									<option value="" <?php selected( $current['size'], '' ); ?>><?php esc_html_e( '— inherit —', 'nydla-cmsp' ); ?></option>
+									<option value="small" <?php selected( $current['size'], 'small' ); ?>><?php esc_html_e( 'Small', 'nydla-cmsp' ); ?></option>
+									<option value="medium" <?php selected( $current['size'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
+									<option value="large" <?php selected( $current['size'], 'large' ); ?>><?php esc_html_e( 'Large', 'nydla-cmsp' ); ?></option>
+								</select>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_speed"><?php esc_html_e( 'Speed', 'nydla-cmsp' ); ?></label>
+								<select name="profile[speed]" id="profile_speed">
+									<option value="" <?php selected( $current['speed'], '' ); ?>><?php esc_html_e( '— inherit —', 'nydla-cmsp' ); ?></option>
+									<option value="slow" <?php selected( $current['speed'], 'slow' ); ?>><?php esc_html_e( 'Slow', 'nydla-cmsp' ); ?></option>
+									<option value="medium" <?php selected( $current['speed'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
+									<option value="fast" <?php selected( $current['speed'], 'fast' ); ?>><?php esc_html_e( 'Fast', 'nydla-cmsp' ); ?></option>
+								</select>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_visible"><?php esc_html_e( 'Visible slots', 'nydla-cmsp' ); ?></label>
+								<input type="number" min="2" max="10" name="profile[visible]" id="profile_visible" value="<?php echo esc_attr( (string) $current['visible'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="profile_autoplay"><?php esc_html_e( 'Autoplay', 'nydla-cmsp' ); ?></label>
+								<select name="profile[autoplay]" id="profile_autoplay">
+									<option value="" <?php selected( $current['autoplay'], '' ); ?>><?php esc_html_e( '— inherit —', 'nydla-cmsp' ); ?></option>
+									<option value="1" <?php selected( $current['autoplay'], '1' ); ?>><?php esc_html_e( 'On', 'nydla-cmsp' ); ?></option>
+									<option value="0" <?php selected( $current['autoplay'], '0' ); ?>><?php esc_html_e( 'Off', 'nydla-cmsp' ); ?></option>
+								</select>
+							</div>
+						</div>
+
+						<p class="nydla-cmsp-admin__actions" style="margin-top:1.25rem">
+							<?php
+							submit_button(
+								$is_edit ? __( 'Update profile', 'nydla-cmsp' ) : __( 'Add profile', 'nydla-cmsp' ),
+								'primary',
+								'submit',
+								false
+							);
+							?>
+						</p>
+						<?php if ( $is_edit ) : ?>
+							<p class="description">
+								<code>[NYDLA-CMSP type="sponsors" profile="<?php echo esc_html( $edit ); ?>"]</code>
+							</p>
+						<?php endif; ?>
+					</form>
+				</div>
+			</section>
+
+			<section class="nydla-cmsp-admin__panel">
+				<h2><?php esc_html_e( 'Saved profiles', 'nydla-cmsp' ); ?></h2>
+				<?php if ( empty( $profiles ) ) : ?>
+					<p><?php esc_html_e( 'No profiles yet. Add one on the left (for example “Homepage logos” as a small/fast carousel).', 'nydla-cmsp' ); ?></p>
+				<?php else : ?>
+					<table class="widefat striped">
+						<thead>
+							<tr>
+								<th><?php esc_html_e( 'Name', 'nydla-cmsp' ); ?></th>
+								<th><?php esc_html_e( 'Slug', 'nydla-cmsp' ); ?></th>
+								<th><?php esc_html_e( 'Layout', 'nydla-cmsp' ); ?></th>
+								<th><?php esc_html_e( 'Shortcode', 'nydla-cmsp' ); ?></th>
+								<th><?php esc_html_e( 'Actions', 'nydla-cmsp' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $profiles as $slug => $profile ) : ?>
+								<tr>
+									<td><strong><?php echo esc_html( $profile['title'] ? $profile['title'] : $slug ); ?></strong></td>
+									<td><code><?php echo esc_html( $slug ); ?></code></td>
+									<td><?php echo esc_html( $profile['layout'] ? $profile['layout'] : __( 'inherit', 'nydla-cmsp' ) ); ?></td>
+									<td><code>[NYDLA-CMSP type="sponsors" profile="<?php echo esc_attr( $slug ); ?>"]</code></td>
+									<td>
+										<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles&edit=' . rawurlencode( $slug ) ) ); ?>"><?php esc_html_e( 'Edit', 'nydla-cmsp' ); ?></a>
+										|
+										<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>" style="display:inline" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this profile?', 'nydla-cmsp' ) ); ?>');">
+											<?php wp_nonce_field( 'nydla_cmsp_sponsor_profiles', 'nydla_cmsp_profiles_nonce' ); ?>
+											<input type="hidden" name="nydla_profiles_action" value="delete">
+											<input type="hidden" name="profile_slug" value="<?php echo esc_attr( $slug ); ?>">
+											<button type="submit" class="button-link-delete" style="border:0;background:none;color:#b32d2e;cursor:pointer;padding:0"><?php esc_html_e( 'Delete', 'nydla-cmsp' ); ?></button>
+										</form>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				<?php endif; ?>
+				<p style="margin-top:1rem">
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsors-display' ) ); ?>"><?php esc_html_e( '← Sponsors display defaults', 'nydla-cmsp' ); ?></a>
+				</p>
+			</section>
+		</div>
+	</div>
+	<?php
+}

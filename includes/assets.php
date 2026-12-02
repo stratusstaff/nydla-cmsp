@@ -51,8 +51,8 @@ add_action( 'wp_enqueue_scripts', 'nydla_cmsp_enqueue_front' );
 function nydla_cmsp_enqueue_admin( $hook ) {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	$on_settings = ( false !== strpos( (string) $hook, 'nydla-cmsp-sponsors-display' ) );
-	$on_profile  = $screen && isset( $screen->post_type ) && 'nydla_sponsor_profile' === $screen->post_type;
-	if ( ! $on_settings && ! $on_profile ) {
+	$on_profiles = ( false !== strpos( (string) $hook, 'nydla-cmsp-sponsor-profiles' ) );
+	if ( ! $on_settings && ! $on_profiles ) {
 		return;
 	}
 	wp_enqueue_style(
