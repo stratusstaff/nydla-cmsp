@@ -230,86 +230,127 @@ function nydla_cmsp_render_sponsors_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$s = nydla_cmsp_get_sponsors_settings();
+	$s   = nydla_cmsp_get_sponsors_settings();
+	$key = nydla_cmsp_sponsors_settings_key();
 	?>
-	<div class="wrap">
+	<div class="wrap nydla-cmsp-admin">
 		<h1><?php esc_html_e( 'Sponsors display', 'nydla-cmsp' ); ?></h1>
-		<p><?php esc_html_e( 'Defaults for the Sponsors module. Use display profiles for named setups (large/small carousel, fast/slow, logo counts). Shortcode attributes override profile and these defaults.', 'nydla-cmsp' ); ?></p>
+		<p class="nydla-cmsp-admin__intro">
+			<?php esc_html_e( 'Set the module defaults for grid and carousel. Named display profiles can override these for specific placements. Shortcode attributes still win over both.', 'nydla-cmsp' ); ?>
+		</p>
+
 		<form method="post" action="options.php">
 			<?php settings_fields( 'nydla_cmsp_sponsors_display' ); ?>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><label for="nydla_default_layout"><?php esc_html_e( 'Default layout', 'nydla-cmsp' ); ?></label></th>
-					<td>
-						<select name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[default_layout]" id="nydla_default_layout">
-							<option value="grid" <?php selected( $s['default_layout'], 'grid' ); ?>><?php esc_html_e( 'Grid', 'nydla-cmsp' ); ?></option>
-							<option value="carousel" <?php selected( $s['default_layout'], 'carousel' ); ?>><?php esc_html_e( 'Carousel', 'nydla-cmsp' ); ?></option>
-						</select>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Grid', 'nydla-cmsp' ); ?></th>
-					<td>
-						<label>
-							<?php esc_html_e( 'Per page', 'nydla-cmsp' ); ?>
-							<input name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[grid_per_page]" type="number" min="1" max="48" value="<?php echo esc_attr( (string) $s['grid_per_page'] ); ?>" class="small-text">
-						</label>
-						&nbsp;&nbsp;
-						<label>
-							<?php esc_html_e( 'Columns', 'nydla-cmsp' ); ?>
-							<input name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[grid_columns]" type="number" min="2" max="6" value="<?php echo esc_attr( (string) $s['grid_columns'] ); ?>" class="small-text">
-						</label>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Carousel', 'nydla-cmsp' ); ?></th>
-					<td>
-						<label>
-							<?php esc_html_e( 'Size', 'nydla-cmsp' ); ?>
-							<select name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[carousel_size]">
-								<option value="small" <?php selected( $s['carousel_size'], 'small' ); ?>><?php esc_html_e( 'Small', 'nydla-cmsp' ); ?></option>
-								<option value="medium" <?php selected( $s['carousel_size'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
-								<option value="large" <?php selected( $s['carousel_size'], 'large' ); ?>><?php esc_html_e( 'Large', 'nydla-cmsp' ); ?></option>
-							</select>
-						</label>
-						&nbsp;&nbsp;
-						<label>
-							<?php esc_html_e( 'Speed', 'nydla-cmsp' ); ?>
-							<select name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[carousel_speed]">
-								<option value="slow" <?php selected( $s['carousel_speed'], 'slow' ); ?>><?php esc_html_e( 'Slow', 'nydla-cmsp' ); ?></option>
-								<option value="medium" <?php selected( $s['carousel_speed'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
-								<option value="fast" <?php selected( $s['carousel_speed'], 'fast' ); ?>><?php esc_html_e( 'Fast', 'nydla-cmsp' ); ?></option>
-							</select>
-						</label>
-						&nbsp;&nbsp;
-						<label>
-							<?php esc_html_e( 'Default logo count (0 = all)', 'nydla-cmsp' ); ?>
-							<input name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[carousel_limit]" type="number" min="0" max="100" value="<?php echo esc_attr( (string) $s['carousel_limit'] ); ?>" class="small-text">
-						</label>
-						&nbsp;&nbsp;
-						<label>
-							<?php esc_html_e( 'Visible slots', 'nydla-cmsp' ); ?>
-							<input name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[carousel_visible]" type="number" min="2" max="10" value="<?php echo esc_attr( (string) $s['carousel_visible'] ); ?>" class="small-text">
-						</label>
-						<p>
-							<label>
-								<input name="<?php echo esc_attr( nydla_cmsp_sponsors_settings_key() ); ?>[carousel_autoplay]" type="checkbox" value="1" <?php checked( ! empty( $s['carousel_autoplay'] ) ); ?>>
-								<?php esc_html_e( 'Autoplay by default', 'nydla-cmsp' ); ?>
-							</label>
-						</p>
-					</td>
-				</tr>
-			</table>
-			<?php submit_button(); ?>
+
+			<div class="nydla-cmsp-admin__cards">
+				<section class="nydla-cmsp-admin__card">
+					<div class="nydla-cmsp-admin__card-head">
+						<h2><?php esc_html_e( 'Default layout', 'nydla-cmsp' ); ?></h2>
+						<p><?php esc_html_e( 'Used when a shortcode omits layout= and profile=', 'nydla-cmsp' ); ?></p>
+					</div>
+					<div class="nydla-cmsp-admin__card-body">
+						<div class="nydla-cmsp-admin__fields nydla-cmsp-admin__fields--single">
+							<div class="nydla-cmsp-admin__field">
+								<label for="nydla_default_layout"><?php esc_html_e( 'Layout', 'nydla-cmsp' ); ?></label>
+								<select name="<?php echo esc_attr( $key ); ?>[default_layout]" id="nydla_default_layout">
+									<option value="grid" <?php selected( $s['default_layout'], 'grid' ); ?>><?php esc_html_e( 'Grid', 'nydla-cmsp' ); ?></option>
+									<option value="carousel" <?php selected( $s['default_layout'], 'carousel' ); ?>><?php esc_html_e( 'Carousel', 'nydla-cmsp' ); ?></option>
+								</select>
+								<p class="description"><?php esc_html_e( 'Grid is best for the full Sponsors directory. Carousel is best for logo strips.', 'nydla-cmsp' ); ?></p>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section class="nydla-cmsp-admin__card">
+					<div class="nydla-cmsp-admin__card-head">
+						<h2><?php esc_html_e( 'Grid defaults', 'nydla-cmsp' ); ?></h2>
+						<p><?php esc_html_e( 'Paginated logo gallery', 'nydla-cmsp' ); ?></p>
+					</div>
+					<div class="nydla-cmsp-admin__card-body">
+						<div class="nydla-cmsp-admin__fields">
+							<div class="nydla-cmsp-admin__field">
+								<label for="nydla_grid_per_page"><?php esc_html_e( 'Logos per page', 'nydla-cmsp' ); ?></label>
+								<input name="<?php echo esc_attr( $key ); ?>[grid_per_page]" id="nydla_grid_per_page" type="number" min="1" max="48" value="<?php echo esc_attr( (string) $s['grid_per_page'] ); ?>">
+								<p class="description"><?php esc_html_e( 'Used when pagination is on (for example the Sponsors page).', 'nydla-cmsp' ); ?></p>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="nydla_grid_columns"><?php esc_html_e( 'Columns', 'nydla-cmsp' ); ?></label>
+								<input name="<?php echo esc_attr( $key ); ?>[grid_columns]" id="nydla_grid_columns" type="number" min="2" max="6" value="<?php echo esc_attr( (string) $s['grid_columns'] ); ?>">
+								<p class="description"><?php esc_html_e( 'Desktop column count for the logo grid (2–6).', 'nydla-cmsp' ); ?></p>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section class="nydla-cmsp-admin__card">
+					<div class="nydla-cmsp-admin__card-head">
+						<h2><?php esc_html_e( 'Carousel defaults', 'nydla-cmsp' ); ?></h2>
+						<p><?php esc_html_e( 'Logo reel settings', 'nydla-cmsp' ); ?></p>
+					</div>
+					<div class="nydla-cmsp-admin__card-body">
+						<div class="nydla-cmsp-admin__fields">
+							<div class="nydla-cmsp-admin__field">
+								<label for="nydla_carousel_size"><?php esc_html_e( 'Logo size', 'nydla-cmsp' ); ?></label>
+								<select name="<?php echo esc_attr( $key ); ?>[carousel_size]" id="nydla_carousel_size">
+									<option value="small" <?php selected( $s['carousel_size'], 'small' ); ?>><?php esc_html_e( 'Small', 'nydla-cmsp' ); ?></option>
+									<option value="medium" <?php selected( $s['carousel_size'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
+									<option value="large" <?php selected( $s['carousel_size'], 'large' ); ?>><?php esc_html_e( 'Large', 'nydla-cmsp' ); ?></option>
+								</select>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="nydla_carousel_speed"><?php esc_html_e( 'Speed', 'nydla-cmsp' ); ?></label>
+								<select name="<?php echo esc_attr( $key ); ?>[carousel_speed]" id="nydla_carousel_speed">
+									<option value="slow" <?php selected( $s['carousel_speed'], 'slow' ); ?>><?php esc_html_e( 'Slow', 'nydla-cmsp' ); ?></option>
+									<option value="medium" <?php selected( $s['carousel_speed'], 'medium' ); ?>><?php esc_html_e( 'Medium', 'nydla-cmsp' ); ?></option>
+									<option value="fast" <?php selected( $s['carousel_speed'], 'fast' ); ?>><?php esc_html_e( 'Fast', 'nydla-cmsp' ); ?></option>
+								</select>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="nydla_carousel_limit"><?php esc_html_e( 'Logo count', 'nydla-cmsp' ); ?></label>
+								<input name="<?php echo esc_attr( $key ); ?>[carousel_limit]" id="nydla_carousel_limit" type="number" min="0" max="100" value="<?php echo esc_attr( (string) $s['carousel_limit'] ); ?>">
+								<p class="description"><?php esc_html_e( 'How many logos to load into the reel. Use 0 for all active sponsors.', 'nydla-cmsp' ); ?></p>
+							</div>
+							<div class="nydla-cmsp-admin__field">
+								<label for="nydla_carousel_visible"><?php esc_html_e( 'Visible slots', 'nydla-cmsp' ); ?></label>
+								<input name="<?php echo esc_attr( $key ); ?>[carousel_visible]" id="nydla_carousel_visible" type="number" min="2" max="10" value="<?php echo esc_attr( (string) $s['carousel_visible'] ); ?>">
+								<p class="description"><?php esc_html_e( 'How many logos show at once on desktop (2–10).', 'nydla-cmsp' ); ?></p>
+							</div>
+							<div class="nydla-cmsp-admin__field nydla-cmsp-admin__field--wide">
+								<label class="nydla-cmsp-admin__check" for="nydla_carousel_autoplay">
+									<input name="<?php echo esc_attr( $key ); ?>[carousel_autoplay]" id="nydla_carousel_autoplay" type="checkbox" value="1" <?php checked( ! empty( $s['carousel_autoplay'] ) ); ?>>
+									<span><?php esc_html_e( 'Autoplay by default', 'nydla-cmsp' ); ?></span>
+								</label>
+								<p class="description"><?php esc_html_e( 'Pauses while the visitor hovers or focuses the carousel.', 'nydla-cmsp' ); ?></p>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+
+			<div class="nydla-cmsp-admin__actions">
+				<?php submit_button( __( 'Save changes', 'nydla-cmsp' ), 'primary', 'submit', false ); ?>
+				<a class="button button-secondary" href="<?php echo esc_url( admin_url( 'edit.php?post_type=nydla_sponsor_profile' ) ); ?>">
+					<?php esc_html_e( 'Manage display profiles', 'nydla-cmsp' ); ?>
+				</a>
+			</div>
 		</form>
-		<hr>
-		<h2><?php esc_html_e( 'Shortcode examples', 'nydla-cmsp' ); ?></h2>
-		<ul>
-			<li><code>[NYDLA-CMSP type="sponsors" layout="grid"]</code></li>
-			<li><code>[NYDLA-CMSP type="sponsors" layout="carousel" speed="fast" size="small" limit="10"]</code></li>
-			<li><code>[NYDLA-CMSP type="sponsors" profile="homepage-logos"]</code></li>
-		</ul>
-		<p><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=nydla_sponsor_profile' ) ); ?>"><?php esc_html_e( 'Manage display profiles →', 'nydla-cmsp' ); ?></a></p>
+
+		<div class="nydla-cmsp-admin__side">
+			<section class="nydla-cmsp-admin__panel">
+				<h2><?php esc_html_e( 'Shortcode examples', 'nydla-cmsp' ); ?></h2>
+				<ul class="nydla-cmsp-admin__examples">
+					<li><code>[NYDLA-CMSP type="sponsors" layout="grid"]</code></li>
+					<li><code>[NYDLA-CMSP type="sponsors" layout="carousel" speed="fast" size="small" limit="10"]</code></li>
+					<li><code>[NYDLA-CMSP type="sponsors" profile="homepage-logos"]</code></li>
+				</ul>
+			</section>
+			<section class="nydla-cmsp-admin__panel">
+				<h2><?php esc_html_e( 'Profiles tip', 'nydla-cmsp' ); ?></h2>
+				<p><?php esc_html_e( 'Create named setups like “Homepage logos” or “Large slow carousel”, then place them with profile="slug". Leave profile fields blank to inherit these defaults.', 'nydla-cmsp' ); ?></p>
+				<p><a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=nydla_sponsor_profile' ) ); ?>"><?php esc_html_e( 'Add a display profile →', 'nydla-cmsp' ); ?></a></p>
+			</section>
+		</div>
 	</div>
 	<?php
 }

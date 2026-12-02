@@ -6,7 +6,7 @@ Tags: nydla, sponsors, events, podcasts, shortcode, carousel
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 
 Admin-managed sponsors logos, event banners, and podcast tiles for NYDLA via [NYDLA-CMSP].
@@ -28,6 +28,9 @@ Shortcode examples:
 * `[NYDLA-CMSP type="podcasts"]`
 
 == Changelog ==
+
+= 1.1.1 =
+* Cleaner Sponsors display admin UI (carded grid/carousel defaults).
 
 = 1.1.0 =
 * Sponsors: choose grid or carousel from the same sponsor data.

@@ -1,0 +1,189 @@
+/* NYDLA CMSP — admin (Sponsors display) */
+.nydla-cmsp-admin {
+	max-width: 920px;
+	margin-top: 8px;
+}
+
+.nydla-cmsp-admin__intro {
+	margin: 0 0 1.25rem;
+	max-width: 46rem;
+	color: #50575e;
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.nydla-cmsp-admin__cards {
+	display: grid;
+	gap: 1rem;
+	margin: 0 0 1.25rem;
+}
+
+.nydla-cmsp-admin__card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+	overflow: hidden;
+}
+
+.nydla-cmsp-admin__card-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.9rem 1.15rem;
+	border-bottom: 1px solid #dcdcde;
+	background: #f6f7f7;
+}
+
+.nydla-cmsp-admin__card-head h2 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.nydla-cmsp-admin__card-head p {
+	margin: 0;
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.4;
+	text-align: right;
+}
+
+.nydla-cmsp-admin__card-body {
+	padding: 1rem 1.15rem 1.15rem;
+}
+
+.nydla-cmsp-admin__fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem 1.25rem;
+}
+
+.nydla-cmsp-admin__fields--single {
+	grid-template-columns: minmax(0, 20rem);
+}
+
+.nydla-cmsp-admin__field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	min-width: 0;
+}
+
+.nydla-cmsp-admin__field--wide {
+	grid-column: 1 / -1;
+}
+
+.nydla-cmsp-admin__field label {
+	font-weight: 600;
+	color: #1d2327;
+	font-size: 13px;
+}
+
+.nydla-cmsp-admin__field .description {
+	margin: 0;
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+.nydla-cmsp-admin__field select,
+.nydla-cmsp-admin__field input[type="number"] {
+	max-width: 100%;
+	width: 100%;
+}
+
+.nydla-cmsp-admin__check {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.35rem;
+	font-weight: 500;
+}
+
+.nydla-cmsp-admin__check input {
+	margin: 0;
+}
+
+.nydla-cmsp-admin__actions {
+	display: flex;
+	align-items: center;
+	gap: 0.85rem;
+	margin: 0 0 1.5rem;
+}
+
+.nydla-cmsp-admin__actions .button-primary {
+	margin: 0;
+}
+
+.nydla-cmsp-admin__side {
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+	gap: 1rem;
+	align-items: start;
+}
+
+.nydla-cmsp-admin__panel {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 1rem 1.15rem 1.15rem;
+}
+
+.nydla-cmsp-admin__panel h2 {
+	margin: 0 0 0.65rem;
+	font-size: 14px;
+}
+
+.nydla-cmsp-admin__examples {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.55rem;
+}
+
+.nydla-cmsp-admin__examples li {
+	margin: 0;
+}
+
+.nydla-cmsp-admin__examples code {
+	display: block;
+	padding: 0.55rem 0.7rem;
+	background: #f0f0f1;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	font-size: 12px;
+	line-height: 1.45;
+	overflow-x: auto;
+	white-space: nowrap;
+}
+
+.nydla-cmsp-admin__panel p {
+	margin: 0 0 0.75rem;
+	color: #50575e;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.nydla-cmsp-admin__panel p:last-child {
+	margin-bottom: 0;
+}
+
+@media (max-width: 782px) {
+	.nydla-cmsp-admin__fields,
+	.nydla-cmsp-admin__side {
+		grid-template-columns: 1fr;
+	}
+
+	.nydla-cmsp-admin__card-head {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.nydla-cmsp-admin__card-head p {
+		text-align: left;
+	}
+}
