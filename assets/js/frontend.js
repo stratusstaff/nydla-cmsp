@@ -232,7 +232,105 @@
 		});
 	}
 
+	function initSponsorCarousels() {
+		var roots = document.querySelectorAll('.nydla-cmsp--carousel[data-nydla-layout="carousel"]');
+		if (!roots.length) {
+			return;
+		}
+
+		roots.forEach(function (root) {
+			var shell = root.querySelector('[data-nydla-carousel]');
+			var track = root.querySelector('[data-nydla-carousel-track]');
+			var prev = root.querySelector('[data-nydla-carousel-prev]');
+			var next = root.querySelector('[data-nydla-carousel-next]');
+			if (!shell || !track || !prev || !next) {
+				return;
+			}
+
+			var logos = track.querySelectorAll('.nydla-cmsp__logo');
+			if (logos.length < 2) {
+				prev.hidden = true;
+				next.hidden = true;
+				return;
+			}
+
+			var index = 0;
+			var timer = null;
+			var speed = parseInt(root.getAttribute('data-nydla-speed') || '4000', 10);
+			var autoplay = root.getAttribute('data-nydla-autoplay') === '1';
+			if (isNaN(speed) || speed < 1200) {
+				speed = 4000;
+			}
+
+			function visibleCount() {
+				var fromData = parseInt(root.getAttribute('data-nydla-visible') || '5', 10);
+				if (window.matchMedia('(max-width: 700px)').matches) {
+					return 2;
+				}
+				return isNaN(fromData) ? 5 : Math.max(2, Math.min(10, fromData));
+			}
+
+			function maxIndex() {
+				return Math.max(0, logos.length - visibleCount());
+			}
+
+			function goTo(nextIndex) {
+				var max = maxIndex();
+				if (nextIndex < 0) {
+					index = max;
+				} else if (nextIndex > max) {
+					index = 0;
+				} else {
+					index = nextIndex;
+				}
+				var first = logos[0];
+				var step = first ? first.getBoundingClientRect().width : 0;
+				var styles = window.getComputedStyle(track);
+				var gap = parseFloat(styles.columnGap || styles.gap || '0') || 0;
+				track.style.transform = 'translateX(' + (-index * (step + gap)) + 'px)';
+			}
+
+			function stop() {
+				if (timer) {
+					window.clearInterval(timer);
+					timer = null;
+				}
+			}
+
+			function start() {
+				stop();
+				if (!autoplay || maxIndex() < 1) {
+					return;
+				}
+				timer = window.setInterval(function () {
+					goTo(index + 1);
+				}, speed);
+			}
+
+			prev.addEventListener('click', function () {
+				goTo(index - 1);
+				start();
+			});
+			next.addEventListener('click', function () {
+				goTo(index + 1);
+				start();
+			});
+
+			root.addEventListener('mouseenter', stop);
+			root.addEventListener('mouseleave', start);
+			root.addEventListener('focusin', stop);
+			root.addEventListener('focusout', start);
+			window.addEventListener('resize', function () {
+				goTo(Math.min(index, maxIndex()));
+			});
+
+			goTo(0);
+			start();
+		});
+	}
+
 	initPodcastFilters();
 	initEventsAjax();
 	initSponsorsAjax();
+	initSponsorCarousels();
 })();

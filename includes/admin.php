@@ -42,6 +42,23 @@ function nydla_cmsp_admin_menu() {
 
 	add_submenu_page(
 		'nydla-cmsp',
+		__( 'Sponsor display profiles', 'nydla-cmsp' ),
+		__( 'Sponsor profiles', 'nydla-cmsp' ),
+		'edit_posts',
+		'edit.php?post_type=nydla_sponsor_profile'
+	);
+
+	add_submenu_page(
+		'nydla-cmsp',
+		__( 'Sponsors display', 'nydla-cmsp' ),
+		__( 'Sponsors display', 'nydla-cmsp' ),
+		'manage_options',
+		'nydla-cmsp-sponsors-display',
+		'nydla_cmsp_render_sponsors_settings_page'
+	);
+
+	add_submenu_page(
+		'nydla-cmsp',
 		__( 'Events', 'nydla-cmsp' ),
 		__( 'Events', 'nydla-cmsp' ),
 		'edit_posts',
@@ -77,7 +94,7 @@ function nydla_cmsp_parent_file( $parent ) {
 	if ( ! $current_screen ) {
 		return $parent;
 	}
-	if ( in_array( $current_screen->post_type, array( 'nydla_sponsor', 'nydla_event', 'nydla_podcast' ), true ) ) {
+	if ( in_array( $current_screen->post_type, array( 'nydla_sponsor', 'nydla_sponsor_profile', 'nydla_event', 'nydla_podcast' ), true ) ) {
 		return 'nydla-cmsp';
 	}
 	if ( 'nydla_podcast_cat' === $current_screen->taxonomy ) {
@@ -102,8 +119,8 @@ function nydla_cmsp_render_dashboard() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'NYDLA CMSP', 'nydla-cmsp' ); ?></h1>
-		<p><?php esc_html_e( 'Manage sponsors logos, event banners, and podcast tiles. Place them with [NYDLA-CMSP type="sponsors|events|podcasts"]. Page-1 partner carousel stays in Appearance → Customize.', 'nydla-cmsp' ); ?></p>
-		<table class="widefat striped" style="max-width:40rem">
+		<p><?php esc_html_e( 'Manage sponsors logos, event banners, and podcast tiles. Sponsors support grid or carousel layouts via shortcode, display defaults, and named profiles.', 'nydla-cmsp' ); ?></p>
+		<table class="widefat striped" style="max-width:48rem">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Type', 'nydla-cmsp' ); ?></th>
@@ -115,7 +132,11 @@ function nydla_cmsp_render_dashboard() {
 				<tr>
 					<td><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=nydla_sponsor' ) ); ?>"><?php esc_html_e( 'Sponsors', 'nydla-cmsp' ); ?></a></td>
 					<td><?php echo esc_html( (string) ( $counts['sponsors']->publish ?? 0 ) ); ?></td>
-					<td><code>[NYDLA-CMSP type="sponsors"]</code></td>
+					<td>
+						<code>[NYDLA-CMSP type="sponsors" layout="grid"]</code><br>
+						<code>[NYDLA-CMSP type="sponsors" layout="carousel"]</code><br>
+						<code>[NYDLA-CMSP type="sponsors" profile="your-profile"]</code>
+					</td>
 				</tr>
 				<tr>
 					<td><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=nydla_event' ) ); ?>"><?php esc_html_e( 'Events', 'nydla-cmsp' ); ?></a></td>

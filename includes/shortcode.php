@@ -20,8 +20,16 @@ function nydla_cmsp_shortcode( $atts ) {
 		array(
 			'type'     => 'sponsors',
 			'layout'   => '',
+			'profile'  => '',
 			'category' => '',
-			'limit'    => 0,
+			'limit'    => '',
+			'per_page' => '',
+			'columns'  => '',
+			'size'     => '',
+			'speed'    => '',
+			'autoplay' => '',
+			'visible'  => '',
+			'paginate' => '',
 		),
 		$atts,
 		'NYDLA-CMSP'
@@ -35,9 +43,20 @@ function nydla_cmsp_shortcode( $atts ) {
 		return '';
 	}
 
+	$display = null;
+	if ( 'sponsors' === $type ) {
+		$display = nydla_cmsp_resolve_sponsors_display( $atts );
+	}
+
 	$args = array();
-	if ( (int) $atts['limit'] > 0 ) {
-		$args['posts_per_page'] = (int) $atts['limit'];
+	$limit = 0;
+	if ( is_array( $display ) ) {
+		$limit = (int) $display['limit'];
+	} elseif ( '' !== $atts['limit'] && (int) $atts['limit'] > 0 ) {
+		$limit = (int) $atts['limit'];
+	}
+	if ( $limit > 0 ) {
+		$args['posts_per_page'] = $limit;
 	}
 	if ( $atts['category'] ) {
 		$args['category'] = sanitize_title( $atts['category'] );
@@ -51,19 +70,16 @@ function nydla_cmsp_shortcode( $atts ) {
 	$posts = nydla_cmsp_get_items( $type, $args );
 	$items = array_map( 'nydla_cmsp_item_data', $posts );
 
-	$layout = sanitize_key( $atts['layout'] );
-	if ( ! $layout ) {
-		$layout = ( 'sponsors' === $type ) ? 'grid' : $type;
+	if ( is_array( $display ) ) {
+		$layout   = $display['layout'];
+		$paginate = nydla_cmsp_sponsors_should_paginate( $display );
+	} else {
+		$layout = sanitize_key( $atts['layout'] );
+		if ( ! $layout ) {
+			$layout = $type;
+		}
+		$paginate = false;
 	}
-
-	// Paginate only the Sponsors page gallery. Homepage Customizer carousel is separate;
-	// a bare [NYDLA-CMSP type="sponsors"] elsewhere (e.g. Home) stays a full unpaged grid.
-	$paginate = (
-		'sponsors' === $type
-		&& (int) $atts['limit'] <= 0
-		&& function_exists( 'is_page' )
-		&& is_page( 'sponsors' )
-	);
 
 	ob_start();
 	$template = NYDLA_CMSP_DIR . 'templates/' . $type . '.php';

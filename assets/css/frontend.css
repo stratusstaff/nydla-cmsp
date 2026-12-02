@@ -17,8 +17,87 @@
 	margin: 0;
 	padding: 0;
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--nydla-cmsp-cols, 4), minmax(0, 1fr));
 	gap: 0.85rem;
+}
+
+/* Sponsors carousel */
+.nydla-cmsp__carousel {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 0.65rem;
+	align-items: center;
+}
+
+.nydla-cmsp__carousel-viewport {
+	overflow: hidden;
+	width: 100%;
+}
+
+.nydla-cmsp__carousel-track {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	gap: 0.85rem;
+	transform: translateX(0);
+	transition: transform 0.45s ease;
+	will-change: transform;
+}
+
+.nydla-cmsp--carousel .nydla-cmsp__logo {
+	flex: 0 0 calc((100% - (var(--nydla-cmsp-visible, 5) - 1) * 0.85rem) / var(--nydla-cmsp-visible, 5));
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.nydla-cmsp__carousel-btn {
+	appearance: none;
+	border: 1px solid rgba(19, 35, 58, 0.18);
+	background: #fff;
+	color: #13233a;
+	width: 2.35rem;
+	height: 2.35rem;
+	border-radius: 999px;
+	font-size: 1.35rem;
+	line-height: 1;
+	cursor: pointer;
+	padding: 0;
+}
+
+.nydla-cmsp__carousel-btn:hover,
+.nydla-cmsp__carousel-btn:focus-visible {
+	border-color: #c9852a;
+	color: #c9852a;
+	outline: none;
+}
+
+.nydla-cmsp--size-small .nydla-cmsp__logo {
+	min-height: 3.75rem;
+	padding: 0.55rem 0.65rem;
+}
+
+.nydla-cmsp--size-small .nydla-cmsp__logo img {
+	max-height: 2.25rem;
+}
+
+.nydla-cmsp--size-medium .nydla-cmsp__logo {
+	min-height: 5rem;
+}
+
+.nydla-cmsp--size-large .nydla-cmsp__logo {
+	min-height: 6.25rem;
+	padding: 1rem 1.15rem;
+}
+
+.nydla-cmsp--size-large .nydla-cmsp__logo img {
+	max-height: 4.25rem;
+}
+
+@media (max-width: 700px) {
+	.nydla-cmsp--carousel .nydla-cmsp__logo {
+		flex-basis: calc((100% - 0.85rem) / 2);
+	}
 }
 
 .nydla-cmsp__logo {

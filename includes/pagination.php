@@ -23,6 +23,12 @@ function nydla_cmsp_per_page( $type = 'events' ) {
 		'podcasts' => 6,
 	);
 	$default = isset( $defaults[ $type ] ) ? (int) $defaults[ $type ] : 6;
+	if ( 'sponsors' === $type && function_exists( 'nydla_cmsp_get_sponsors_settings' ) ) {
+		$settings = nydla_cmsp_get_sponsors_settings();
+		if ( ! empty( $settings['grid_per_page'] ) ) {
+			$default = (int) $settings['grid_per_page'];
+		}
+	}
 	/**
 	 * Filter CMSP gallery page size.
 	 *
