@@ -234,7 +234,8 @@ function nydla_cmsp_render_sponsors_settings_page() {
 	$key = nydla_cmsp_sponsors_settings_key();
 	?>
 	<div class="wrap nydla-cmsp-admin">
-		<h1><?php esc_html_e( 'Sponsors display', 'nydla-cmsp' ); ?></h1>
+		<h1><?php esc_html_e( 'Sponsors', 'nydla-cmsp' ); ?></h1>
+		<?php nydla_cmsp_render_admin_tabs( 'sponsors', 'display' ); ?>
 		<p class="nydla-cmsp-admin__intro">
 			<?php esc_html_e( 'Set the module defaults for grid and carousel. Named display profiles can override these for specific placements. Shortcode attributes still win over both.', 'nydla-cmsp' ); ?>
 		</p>

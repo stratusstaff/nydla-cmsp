@@ -1,7 +1,15 @@
-/* NYDLA CMSP — admin (Sponsors display) */
+/* NYDLA CMSP — admin */
+.nydla-cmsp-admin-tabs {
+	margin: 12px 0 16px;
+}
+
 .nydla-cmsp-admin {
 	max-width: 920px;
 	margin-top: 8px;
+}
+
+.nydla-cmsp-admin .nydla-cmsp-admin-tabs {
+	margin-top: 4px;
 }
 
 .nydla-cmsp-admin__intro {

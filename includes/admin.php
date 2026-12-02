@@ -2,6 +2,9 @@
 /**
  * Admin menu under one NYDLA CMSP parent.
  *
+ * Sidebar stays high-level (Dashboard / Sponsors / Events / Podcasts).
+ * Section screens use in-page tabs for secondary destinations.
+ *
  * @package Nydla_Cmsp
  */
 
@@ -10,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Top-level menu + children.
+ * Top-level menu + high-level children only.
  */
 function nydla_cmsp_admin_menu() {
 	add_menu_page(
@@ -42,24 +45,6 @@ function nydla_cmsp_admin_menu() {
 
 	add_submenu_page(
 		'nydla-cmsp',
-		__( 'Sponsors display', 'nydla-cmsp' ),
-		__( 'Sponsors display', 'nydla-cmsp' ),
-		'manage_options',
-		'nydla-cmsp-sponsors-display',
-		'nydla_cmsp_render_sponsors_settings_page'
-	);
-
-	add_submenu_page(
-		'nydla-cmsp',
-		__( 'Sponsor display profiles', 'nydla-cmsp' ),
-		__( 'Sponsor profiles', 'nydla-cmsp' ),
-		'manage_options',
-		'nydla-cmsp-sponsor-profiles',
-		'nydla_cmsp_render_sponsor_profiles_page'
-	);
-
-	add_submenu_page(
-		'nydla-cmsp',
 		__( 'Events', 'nydla-cmsp' ),
 		__( 'Events', 'nydla-cmsp' ),
 		'edit_posts',
@@ -74,24 +59,40 @@ function nydla_cmsp_admin_menu() {
 		'edit.php?post_type=nydla_podcast'
 	);
 
+	// Hidden pages — reached via in-page tabs, not the sidebar.
 	add_submenu_page(
-		'nydla-cmsp',
-		__( 'Podcast Categories', 'nydla-cmsp' ),
-		__( 'Podcast Categories', 'nydla-cmsp' ),
-		'manage_categories',
-		'edit-tags.php?taxonomy=nydla_podcast_cat&post_type=nydla_podcast'
+		null,
+		__( 'Sponsors display', 'nydla-cmsp' ),
+		__( 'Sponsors display', 'nydla-cmsp' ),
+		'manage_options',
+		'nydla-cmsp-sponsors-display',
+		'nydla_cmsp_render_sponsors_settings_page'
+	);
+
+	add_submenu_page(
+		null,
+		__( 'Sponsor display profiles', 'nydla-cmsp' ),
+		__( 'Sponsor profiles', 'nydla-cmsp' ),
+		'manage_options',
+		'nydla-cmsp-sponsor-profiles',
+		'nydla_cmsp_render_sponsor_profiles_page'
 	);
 }
 add_action( 'admin_menu', 'nydla_cmsp_admin_menu' );
 
 /**
- * Highlight parent menu on CPT screens.
+ * Highlight NYDLA CMSP parent on CPT / taxonomy / hidden screens.
  *
  * @param string $parent Parent file.
  * @return string
  */
 function nydla_cmsp_parent_file( $parent ) {
-	global $current_screen;
+	global $plugin_page, $current_screen;
+
+	if ( in_array( (string) $plugin_page, array( 'nydla-cmsp-sponsors-display', 'nydla-cmsp-sponsor-profiles' ), true ) ) {
+		return 'nydla-cmsp';
+	}
+
 	if ( ! $current_screen ) {
 		return $parent;
 	}
@@ -104,6 +105,195 @@ function nydla_cmsp_parent_file( $parent ) {
 	return $parent;
 }
 add_filter( 'parent_file', 'nydla_cmsp_parent_file' );
+
+/**
+ * Keep the high-level submenu item selected for tab destinations.
+ *
+ * @param string $submenu_file Current submenu file.
+ * @return string
+ */
+function nydla_cmsp_submenu_file( $submenu_file ) {
+	global $plugin_page, $current_screen;
+
+	if ( in_array( (string) $plugin_page, array( 'nydla-cmsp-sponsors-display', 'nydla-cmsp-sponsor-profiles' ), true ) ) {
+		return 'edit.php?post_type=nydla_sponsor';
+	}
+
+	if ( $current_screen && 'nydla_podcast_cat' === $current_screen->taxonomy ) {
+		return 'edit.php?post_type=nydla_podcast';
+	}
+
+	return $submenu_file;
+}
+add_filter( 'submenu_file', 'nydla_cmsp_submenu_file' );
+
+/**
+ * Tab definitions for a section.
+ *
+ * @param string $section sponsors|events|podcasts.
+ * @return array<string, array{label:string,url:string}>
+ */
+function nydla_cmsp_admin_section_tabs( $section ) {
+	switch ( $section ) {
+		case 'sponsors':
+			$tabs = array(
+				'items' => array(
+					'label' => __( 'Items', 'nydla-cmsp' ),
+					'url'   => admin_url( 'edit.php?post_type=nydla_sponsor' ),
+				),
+			);
+			if ( current_user_can( 'manage_options' ) ) {
+				$tabs['display']  = array(
+					'label' => __( 'Display', 'nydla-cmsp' ),
+					'url'   => admin_url( 'admin.php?page=nydla-cmsp-sponsors-display' ),
+				);
+				$tabs['profiles'] = array(
+					'label' => __( 'Profiles', 'nydla-cmsp' ),
+					'url'   => admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ),
+				);
+			}
+			return $tabs;
+
+		case 'podcasts':
+			return array(
+				'items'      => array(
+					'label' => __( 'Items', 'nydla-cmsp' ),
+					'url'   => admin_url( 'edit.php?post_type=nydla_podcast' ),
+				),
+				'categories' => array(
+					'label' => __( 'Categories', 'nydla-cmsp' ),
+					'url'   => admin_url( 'edit-tags.php?taxonomy=nydla_podcast_cat&post_type=nydla_podcast' ),
+				),
+			);
+
+		case 'events':
+			return array(
+				'items' => array(
+					'label' => __( 'Items', 'nydla-cmsp' ),
+					'url'   => admin_url( 'edit.php?post_type=nydla_event' ),
+				),
+			);
+
+		default:
+			return array();
+	}
+}
+
+/**
+ * Resolve which section + tab the current admin screen belongs to.
+ *
+ * @return array{section:string,tab:string}|null
+ */
+function nydla_cmsp_admin_current_section_tab() {
+	global $plugin_page, $pagenow, $typenow;
+
+	if ( in_array( (string) $plugin_page, array( 'nydla-cmsp-sponsors-display' ), true ) ) {
+		return array(
+			'section' => 'sponsors',
+			'tab'     => 'display',
+		);
+	}
+	if ( in_array( (string) $plugin_page, array( 'nydla-cmsp-sponsor-profiles' ), true ) ) {
+		return array(
+			'section' => 'sponsors',
+			'tab'     => 'profiles',
+		);
+	}
+
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( $screen ) {
+		if ( 'nydla_podcast_cat' === $screen->taxonomy ) {
+			return array(
+				'section' => 'podcasts',
+				'tab'     => 'categories',
+			);
+		}
+		if ( 'nydla_sponsor' === $screen->post_type ) {
+			return array(
+				'section' => 'sponsors',
+				'tab'     => 'items',
+			);
+		}
+		if ( 'nydla_event' === $screen->post_type ) {
+			return array(
+				'section' => 'events',
+				'tab'     => 'items',
+			);
+		}
+		if ( 'nydla_podcast' === $screen->post_type ) {
+			return array(
+				'section' => 'podcasts',
+				'tab'     => 'items',
+			);
+		}
+	}
+
+	// Fallback before screen is ready.
+	if ( in_array( (string) $pagenow, array( 'edit.php', 'post.php', 'post-new.php' ), true ) ) {
+		$type = $typenow ? $typenow : ( isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$map  = array(
+			'nydla_sponsor' => 'sponsors',
+			'nydla_event'   => 'events',
+			'nydla_podcast' => 'podcasts',
+		);
+		if ( isset( $map[ $type ] ) ) {
+			return array(
+				'section' => $map[ $type ],
+				'tab'     => 'items',
+			);
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Render in-page section tabs.
+ *
+ * @param string $section Section key.
+ * @param string $current Current tab key.
+ */
+function nydla_cmsp_render_admin_tabs( $section, $current ) {
+	$tabs = nydla_cmsp_admin_section_tabs( $section );
+	if ( count( $tabs ) < 2 ) {
+		return;
+	}
+	echo '<nav class="nav-tab-wrapper nydla-cmsp-admin-tabs" aria-label="' . esc_attr__( 'Section', 'nydla-cmsp' ) . '">';
+	foreach ( $tabs as $key => $tab ) {
+		$class = ( $key === $current ) ? 'nav-tab nav-tab-active' : 'nav-tab';
+		printf(
+			'<a href="%1$s" class="%2$s">%3$s</a>',
+			esc_url( $tab['url'] ),
+			esc_attr( $class ),
+			esc_html( $tab['label'] )
+		);
+	}
+	echo '</nav>';
+}
+
+/**
+ * Inject tabs on CPT / taxonomy list screens (after the page title).
+ */
+function nydla_cmsp_admin_inject_tabs() {
+	$current = nydla_cmsp_admin_current_section_tab();
+	if ( ! $current ) {
+		return;
+	}
+
+	// Custom settings pages render their own tabs inside .wrap.
+	global $plugin_page;
+	if ( in_array( (string) $plugin_page, array( 'nydla-cmsp-sponsors-display', 'nydla-cmsp-sponsor-profiles' ), true ) ) {
+		return;
+	}
+
+	$tabs = nydla_cmsp_admin_section_tabs( $current['section'] );
+	if ( count( $tabs ) < 2 ) {
+		return;
+	}
+
+	nydla_cmsp_render_admin_tabs( $current['section'], $current['tab'] );
+}
+add_action( 'all_admin_notices', 'nydla_cmsp_admin_inject_tabs' );
 
 /**
  * Dashboard overview.

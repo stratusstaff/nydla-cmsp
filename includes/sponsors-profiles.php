@@ -253,9 +253,10 @@ function nydla_cmsp_render_sponsor_profiles_page() {
 	}
 	?>
 	<div class="wrap nydla-cmsp-admin">
-		<h1><?php esc_html_e( 'Sponsor display profiles', 'nydla-cmsp' ); ?></h1>
+		<h1><?php esc_html_e( 'Sponsors', 'nydla-cmsp' ); ?></h1>
+		<?php nydla_cmsp_render_admin_tabs( 'sponsors', 'profiles' ); ?>
 		<p class="nydla-cmsp-admin__intro">
-			<?php esc_html_e( 'Named presets for how sponsors render (grid or carousel, size, speed, logo count, etc.). Place one with profile="slug" in the shortcode. Blank fields inherit Sponsors display defaults.', 'nydla-cmsp' ); ?>
+			<?php esc_html_e( 'Named presets for how sponsors render (grid or carousel, size, speed, logo count, etc.). Place one with profile="slug" in the shortcode. Blank fields inherit Display defaults.', 'nydla-cmsp' ); ?>
 		</p>
 
 		<div class="nydla-cmsp-admin__side">

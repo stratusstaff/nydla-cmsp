@@ -93,6 +93,7 @@ function nydla_cmsp_register_taxonomies() {
 			),
 			'public'            => false,
 			'show_ui'           => true,
+			'show_in_menu'      => false,
 			'show_admin_column' => true,
 			'show_in_rest'      => true,
 			'hierarchical'      => true,
