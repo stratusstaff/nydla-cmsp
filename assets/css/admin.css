@@ -98,9 +98,51 @@
 }
 
 .nydla-cmsp-admin__field select,
+.nydla-cmsp-admin__field input[type="text"],
 .nydla-cmsp-admin__field input[type="number"] {
 	max-width: 100%;
 	width: 100%;
+	box-sizing: border-box;
+}
+
+.nydla-cmsp-admin--profiles {
+	max-width: 760px;
+}
+
+.nydla-cmsp-admin__empty {
+	margin: 0;
+	color: #646970;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.nydla-cmsp-admin__table-wrap {
+	overflow-x: auto;
+}
+
+.nydla-cmsp-admin__table {
+	margin: 0;
+}
+
+.nydla-cmsp-admin__row-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	white-space: nowrap;
+}
+
+.nydla-cmsp-admin__row-actions form {
+	display: inline;
+	margin: 0;
+}
+
+.nydla-cmsp-admin__row-actions .button-link-delete {
+	border: 0;
+	background: none;
+	color: #b32d2e;
+	cursor: pointer;
+	padding: 0;
+	font-size: inherit;
 }
 
 .nydla-cmsp-admin__check {

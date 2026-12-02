@@ -252,37 +252,38 @@ function nydla_cmsp_render_sponsor_profiles_page() {
 		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'A profile name or slug is required.', 'nydla-cmsp' ) . '</p></div>';
 	}
 	?>
-	<div class="wrap nydla-cmsp-admin">
+	<div class="wrap nydla-cmsp-admin nydla-cmsp-admin--profiles">
 		<h1><?php esc_html_e( 'Sponsors', 'nydla-cmsp' ); ?></h1>
 		<?php nydla_cmsp_render_admin_tabs( 'sponsors', 'profiles' ); ?>
 		<p class="nydla-cmsp-admin__intro">
 			<?php esc_html_e( 'Named presets for how sponsors render (grid or carousel, size, speed, logo count, etc.). Place one with profile="slug" in the shortcode. Blank fields inherit Display defaults.', 'nydla-cmsp' ); ?>
 		</p>
 
-		<div class="nydla-cmsp-admin__side">
-			<section class="nydla-cmsp-admin__card">
-				<div class="nydla-cmsp-admin__card-head">
-					<h2><?php echo $is_edit ? esc_html__( 'Edit profile', 'nydla-cmsp' ) : esc_html__( 'Add profile', 'nydla-cmsp' ); ?></h2>
-					<p>
-						<?php if ( $is_edit ) : ?>
-							<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>"><?php esc_html_e( 'Add new instead', 'nydla-cmsp' ); ?></a>
-						<?php else : ?>
-							<?php esc_html_e( 'Create a reusable setup', 'nydla-cmsp' ); ?>
-						<?php endif; ?>
-					</p>
-				</div>
-				<div class="nydla-cmsp-admin__card-body">
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>">
-						<?php wp_nonce_field( 'nydla_cmsp_sponsor_profiles', 'nydla_cmsp_profiles_nonce' ); ?>
-						<input type="hidden" name="nydla_profiles_action" value="save">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>">
+			<?php wp_nonce_field( 'nydla_cmsp_sponsor_profiles', 'nydla_cmsp_profiles_nonce' ); ?>
+			<input type="hidden" name="nydla_profiles_action" value="save">
+
+			<div class="nydla-cmsp-admin__cards">
+				<section class="nydla-cmsp-admin__card">
+					<div class="nydla-cmsp-admin__card-head">
+						<h2><?php echo $is_edit ? esc_html__( 'Edit profile', 'nydla-cmsp' ) : esc_html__( 'Add profile', 'nydla-cmsp' ); ?></h2>
+						<p>
+							<?php if ( $is_edit ) : ?>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>"><?php esc_html_e( 'Add new instead', 'nydla-cmsp' ); ?></a>
+							<?php else : ?>
+								<?php esc_html_e( 'Name it, then override only what you need', 'nydla-cmsp' ); ?>
+							<?php endif; ?>
+						</p>
+					</div>
+					<div class="nydla-cmsp-admin__card-body">
 						<div class="nydla-cmsp-admin__fields">
 							<div class="nydla-cmsp-admin__field">
 								<label for="profile_title"><?php esc_html_e( 'Name', 'nydla-cmsp' ); ?></label>
-								<input type="text" name="profile_title" id="profile_title" class="regular-text" value="<?php echo esc_attr( (string) $current['title'] ); ?>" required>
+								<input type="text" name="profile_title" id="profile_title" value="<?php echo esc_attr( (string) $current['title'] ); ?>" required>
 							</div>
 							<div class="nydla-cmsp-admin__field">
 								<label for="profile_slug"><?php esc_html_e( 'Slug', 'nydla-cmsp' ); ?></label>
-								<input type="text" name="profile_slug" id="profile_slug" class="regular-text" value="<?php echo esc_attr( $is_edit ? $edit : '' ); ?>" <?php echo $is_edit ? 'readonly' : ''; ?> placeholder="<?php esc_attr_e( 'homepage-logos', 'nydla-cmsp' ); ?>">
+								<input type="text" name="profile_slug" id="profile_slug" value="<?php echo esc_attr( $is_edit ? $edit : '' ); ?>" <?php echo $is_edit ? 'readonly' : ''; ?> placeholder="<?php esc_attr_e( 'homepage-logos', 'nydla-cmsp' ); ?>">
 								<p class="description"><?php esc_html_e( 'Used in shortcode: profile="slug". Auto-generated from the name if left blank.', 'nydla-cmsp' ); ?></p>
 							</div>
 							<div class="nydla-cmsp-admin__field">
@@ -298,8 +299,15 @@ function nydla_cmsp_render_sponsor_profiles_page() {
 								<input type="number" min="0" max="100" name="profile[limit]" id="profile_limit" value="<?php echo esc_attr( (string) $current['limit'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
 							</div>
 						</div>
+					</div>
+				</section>
 
-						<h3 style="margin:1.25rem 0 .65rem;font-size:13px"><?php esc_html_e( 'Grid options', 'nydla-cmsp' ); ?></h3>
+				<section class="nydla-cmsp-admin__card">
+					<div class="nydla-cmsp-admin__card-head">
+						<h2><?php esc_html_e( 'Grid options', 'nydla-cmsp' ); ?></h2>
+						<p><?php esc_html_e( 'Leave blank to inherit Display defaults', 'nydla-cmsp' ); ?></p>
+					</div>
+					<div class="nydla-cmsp-admin__card-body">
 						<div class="nydla-cmsp-admin__fields">
 							<div class="nydla-cmsp-admin__field">
 								<label for="profile_per_page"><?php esc_html_e( 'Per page', 'nydla-cmsp' ); ?></label>
@@ -309,7 +317,7 @@ function nydla_cmsp_render_sponsor_profiles_page() {
 								<label for="profile_columns"><?php esc_html_e( 'Columns', 'nydla-cmsp' ); ?></label>
 								<input type="number" min="2" max="6" name="profile[columns]" id="profile_columns" value="<?php echo esc_attr( (string) $current['columns'] ); ?>" placeholder="<?php esc_attr_e( 'inherit', 'nydla-cmsp' ); ?>">
 							</div>
-							<div class="nydla-cmsp-admin__field">
+							<div class="nydla-cmsp-admin__field nydla-cmsp-admin__field--wide">
 								<label for="profile_paginate"><?php esc_html_e( 'Paginate', 'nydla-cmsp' ); ?></label>
 								<select name="profile[paginate]" id="profile_paginate">
 									<option value="" <?php selected( $current['paginate'], '' ); ?>><?php esc_html_e( '— inherit / auto —', 'nydla-cmsp' ); ?></option>
@@ -319,8 +327,15 @@ function nydla_cmsp_render_sponsor_profiles_page() {
 								</select>
 							</div>
 						</div>
+					</div>
+				</section>
 
-						<h3 style="margin:1.25rem 0 .65rem;font-size:13px"><?php esc_html_e( 'Carousel options', 'nydla-cmsp' ); ?></h3>
+				<section class="nydla-cmsp-admin__card">
+					<div class="nydla-cmsp-admin__card-head">
+						<h2><?php esc_html_e( 'Carousel options', 'nydla-cmsp' ); ?></h2>
+						<p><?php esc_html_e( 'Leave blank to inherit Display defaults', 'nydla-cmsp' ); ?></p>
+					</div>
+					<div class="nydla-cmsp-admin__card-body">
 						<div class="nydla-cmsp-admin__fields">
 							<div class="nydla-cmsp-admin__field">
 								<label for="profile_size"><?php esc_html_e( 'Size', 'nydla-cmsp' ); ?></label>
@@ -353,68 +368,69 @@ function nydla_cmsp_render_sponsor_profiles_page() {
 								</select>
 							</div>
 						</div>
+					</div>
+				</section>
+			</div>
 
-						<p class="nydla-cmsp-admin__actions" style="margin-top:1.25rem">
-							<?php
-							submit_button(
-								$is_edit ? __( 'Update profile', 'nydla-cmsp' ) : __( 'Add profile', 'nydla-cmsp' ),
-								'primary',
-								'submit',
-								false
-							);
-							?>
-						</p>
-						<?php if ( $is_edit ) : ?>
-							<p class="description">
-								<code>[NYDLA-CMSP type="sponsors" profile="<?php echo esc_html( $edit ); ?>"]</code>
-							</p>
-						<?php endif; ?>
-					</form>
-				</div>
-			</section>
-
-			<section class="nydla-cmsp-admin__panel">
-				<h2><?php esc_html_e( 'Saved profiles', 'nydla-cmsp' ); ?></h2>
-				<?php if ( empty( $profiles ) ) : ?>
-					<p><?php esc_html_e( 'No profiles yet. Add one on the left (for example “Homepage logos” as a small/fast carousel).', 'nydla-cmsp' ); ?></p>
-				<?php else : ?>
-					<table class="widefat striped">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'Name', 'nydla-cmsp' ); ?></th>
-								<th><?php esc_html_e( 'Slug', 'nydla-cmsp' ); ?></th>
-								<th><?php esc_html_e( 'Layout', 'nydla-cmsp' ); ?></th>
-								<th><?php esc_html_e( 'Shortcode', 'nydla-cmsp' ); ?></th>
-								<th><?php esc_html_e( 'Actions', 'nydla-cmsp' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $profiles as $slug => $profile ) : ?>
-								<tr>
-									<td><strong><?php echo esc_html( $profile['title'] ? $profile['title'] : $slug ); ?></strong></td>
-									<td><code><?php echo esc_html( $slug ); ?></code></td>
-									<td><?php echo esc_html( $profile['layout'] ? $profile['layout'] : __( 'inherit', 'nydla-cmsp' ) ); ?></td>
-									<td><code>[NYDLA-CMSP type="sponsors" profile="<?php echo esc_attr( $slug ); ?>"]</code></td>
-									<td>
-										<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles&edit=' . rawurlencode( $slug ) ) ); ?>"><?php esc_html_e( 'Edit', 'nydla-cmsp' ); ?></a>
-										|
-										<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>" style="display:inline" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this profile?', 'nydla-cmsp' ) ); ?>');">
-											<?php wp_nonce_field( 'nydla_cmsp_sponsor_profiles', 'nydla_cmsp_profiles_nonce' ); ?>
-											<input type="hidden" name="nydla_profiles_action" value="delete">
-											<input type="hidden" name="profile_slug" value="<?php echo esc_attr( $slug ); ?>">
-											<button type="submit" class="button-link-delete" style="border:0;background:none;color:#b32d2e;cursor:pointer;padding:0"><?php esc_html_e( 'Delete', 'nydla-cmsp' ); ?></button>
-										</form>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
+			<div class="nydla-cmsp-admin__actions">
+				<?php
+				submit_button(
+					$is_edit ? __( 'Update profile', 'nydla-cmsp' ) : __( 'Add profile', 'nydla-cmsp' ),
+					'primary',
+					'submit',
+					false
+				);
+				?>
+				<?php if ( $is_edit ) : ?>
+					<code>[NYDLA-CMSP type="sponsors" profile="<?php echo esc_html( $edit ); ?>"]</code>
 				<?php endif; ?>
-				<p style="margin-top:1rem">
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsors-display' ) ); ?>"><?php esc_html_e( '← Sponsors display defaults', 'nydla-cmsp' ); ?></a>
-				</p>
-			</section>
-		</div>
+			</div>
+		</form>
+
+		<section class="nydla-cmsp-admin__card">
+			<div class="nydla-cmsp-admin__card-head">
+				<h2><?php esc_html_e( 'Saved profiles', 'nydla-cmsp' ); ?></h2>
+				<p><?php esc_html_e( 'Reusable shortcode presets', 'nydla-cmsp' ); ?></p>
+			</div>
+			<div class="nydla-cmsp-admin__card-body">
+				<?php if ( empty( $profiles ) ) : ?>
+					<p class="nydla-cmsp-admin__empty"><?php esc_html_e( 'No profiles yet. Add one above — for example “Homepage logos” as a small/fast carousel.', 'nydla-cmsp' ); ?></p>
+				<?php else : ?>
+					<div class="nydla-cmsp-admin__table-wrap">
+						<table class="widefat striped nydla-cmsp-admin__table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Name', 'nydla-cmsp' ); ?></th>
+									<th><?php esc_html_e( 'Slug', 'nydla-cmsp' ); ?></th>
+									<th><?php esc_html_e( 'Layout', 'nydla-cmsp' ); ?></th>
+									<th><?php esc_html_e( 'Shortcode', 'nydla-cmsp' ); ?></th>
+									<th><?php esc_html_e( 'Actions', 'nydla-cmsp' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $profiles as $slug => $profile ) : ?>
+									<tr>
+										<td><strong><?php echo esc_html( $profile['title'] ? $profile['title'] : $slug ); ?></strong></td>
+										<td><code><?php echo esc_html( $slug ); ?></code></td>
+										<td><?php echo esc_html( $profile['layout'] ? $profile['layout'] : __( 'inherit', 'nydla-cmsp' ) ); ?></td>
+										<td><code>[NYDLA-CMSP type="sponsors" profile="<?php echo esc_attr( $slug ); ?>"]</code></td>
+										<td class="nydla-cmsp-admin__row-actions">
+											<a href="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles&edit=' . rawurlencode( $slug ) ) ); ?>"><?php esc_html_e( 'Edit', 'nydla-cmsp' ); ?></a>
+											<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=nydla-cmsp-sponsor-profiles' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Delete this profile?', 'nydla-cmsp' ) ); ?>');">
+												<?php wp_nonce_field( 'nydla_cmsp_sponsor_profiles', 'nydla_cmsp_profiles_nonce' ); ?>
+												<input type="hidden" name="nydla_profiles_action" value="delete">
+												<input type="hidden" name="profile_slug" value="<?php echo esc_attr( $slug ); ?>">
+												<button type="submit" class="button-link-delete"><?php esc_html_e( 'Delete', 'nydla-cmsp' ); ?></button>
+											</form>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				<?php endif; ?>
+			</div>
+		</section>
 	</div>
 	<?php
 }
