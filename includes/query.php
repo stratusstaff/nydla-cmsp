@@ -92,7 +92,7 @@ function nydla_cmsp_get_items( $type, $args = array() ) {
  */
 function nydla_cmsp_item_data( $post ) {
 	$url   = (string) get_post_meta( $post->ID, '_nydla_url', true );
-	$size  = ( 'nydla_sponsor' === $post->post_type ) ? 'full' : 'large';
+	$size  = ( 'nydla_sponsor' === $post->post_type || 'nydla_podcast' === $post->post_type ) ? 'full' : 'large';
 	$image = get_the_post_thumbnail_url( $post, $size );
 	$data  = array(
 		'id'        => $post->ID,

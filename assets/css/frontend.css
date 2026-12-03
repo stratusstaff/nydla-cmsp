@@ -173,6 +173,10 @@
 	object-fit: cover;
 }
 
+.nydla-cmsp__podcast-media img {
+	object-fit: contain;
+}
+
 .nydla-cmsp__event-body,
 .nydla-cmsp__podcast-body {
 	padding: 1.15rem 1.25rem 1.35rem;

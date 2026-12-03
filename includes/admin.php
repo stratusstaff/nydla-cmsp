@@ -364,7 +364,7 @@ function nydla_cmsp_featured_image_html( $content, $post_id ) {
 	} elseif ( 'nydla_event' === $post->post_type ) {
 		$note = __( 'Set event banner', 'nydla-cmsp' );
 	} elseif ( 'nydla_podcast' === $post->post_type ) {
-		$note = __( 'Set podcast portrait', 'nydla-cmsp' );
+		$note = __( 'Set wide banner, 620×300', 'nydla-cmsp' );
 	}
 	if ( $note ) {
 		$content .= '<p class="description">' . esc_html( $note ) . '</p>';

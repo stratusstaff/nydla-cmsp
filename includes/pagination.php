@@ -20,7 +20,7 @@ function nydla_cmsp_per_page( $type = 'events' ) {
 	$defaults = array(
 		'events'   => 6,
 		'sponsors' => 8,
-		'podcasts' => 6,
+		'podcasts' => 12,
 	);
 	$default = isset( $defaults[ $type ] ) ? (int) $defaults[ $type ] : 6;
 	if ( 'sponsors' === $type && function_exists( 'nydla_cmsp_get_sponsors_settings' ) ) {
