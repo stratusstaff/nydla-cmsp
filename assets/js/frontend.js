@@ -263,11 +263,19 @@
 			}
 
 			function visibleCount() {
-				var fromData = parseInt(root.getAttribute('data-nydla-visible') || '5', 10);
-				if (window.matchMedia('(max-width: 700px)').matches) {
-					return 2;
+				var viewport = shell.querySelector('.nydla-cmsp__carousel-viewport');
+				var first = logos[0];
+				if (viewport && first) {
+					var tile = first.getBoundingClientRect().width;
+					var styles = window.getComputedStyle(track);
+					var gap = parseFloat(styles.columnGap || styles.gap || '0') || 0;
+					var avail = viewport.getBoundingClientRect().width;
+					if (tile > 0 && avail > 0) {
+						return Math.max(1, Math.floor((avail + gap) / (tile + gap)));
+					}
 				}
-				return isNaN(fromData) ? 5 : Math.max(2, Math.min(10, fromData));
+				var fromData = parseInt(root.getAttribute('data-nydla-visible') || '5', 10);
+				return isNaN(fromData) ? 5 : Math.max(1, Math.min(10, fromData));
 			}
 
 			function maxIndex() {
