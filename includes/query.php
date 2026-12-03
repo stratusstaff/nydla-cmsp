@@ -65,6 +65,10 @@ function nydla_cmsp_get_items( $type, $args = array() ) {
 		$args
 	);
 
+	if ( 'podcasts' === $type && empty( $args['posts_per_page'] ) ) {
+		$query_args['posts_per_page'] = -1;
+	}
+
 	if ( 'podcasts' === $type && ! empty( $args['category'] ) ) {
 		$query_args['tax_query'] = array(
 			array(
