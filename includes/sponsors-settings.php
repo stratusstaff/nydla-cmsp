@@ -26,7 +26,7 @@ function nydla_cmsp_sponsors_settings_key() {
 function nydla_cmsp_sponsors_settings_defaults() {
 	return array(
 		'default_layout'     => 'grid',
-		'grid_per_page'      => 8,
+		'grid_per_page'      => 36,
 		'grid_columns'       => 4,
 		'carousel_size'      => 'medium',
 		'carousel_speed'     => 'medium',
@@ -222,6 +222,23 @@ function nydla_cmsp_register_sponsors_settings() {
 	);
 }
 add_action( 'admin_init', 'nydla_cmsp_register_sponsors_settings' );
+
+/**
+ * Sponsors page grid shows 36 logos per page (even rows at 4 or 6 across).
+ */
+function nydla_cmsp_set_sponsors_grid_page_size() {
+	if ( get_option( 'nydla_cmsp_sponsors_per_page_v36' ) ) {
+		return;
+	}
+	$stored = get_option( nydla_cmsp_sponsors_settings_key(), array() );
+	if ( ! is_array( $stored ) ) {
+		$stored = array();
+	}
+	$stored['grid_per_page'] = 36;
+	update_option( nydla_cmsp_sponsors_settings_key(), $stored, false );
+	update_option( 'nydla_cmsp_sponsors_per_page_v36', 1, false );
+}
+add_action( 'init', 'nydla_cmsp_set_sponsors_grid_page_size' );
 
 /**
  * Admin: Sponsors display settings screen.
